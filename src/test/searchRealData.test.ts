@@ -17,7 +17,7 @@ describe("search on the real recipes", () => {
 
   it("finds every curry, including those without 'curry' in the title", () => {
     const results = search("curry")
-    expect(results).toEqual(expect.arrayContaining(["poulet-au-curry", "curry-vert-de-pierrick", "poulet-korma-riz-basmati", "poulet-tikka-massala"]))
+    expect(results).toEqual(expect.arrayContaining(["poulet-au-curry", "curry-vert-de-pierrick", "poulet-korma-riz-basmati", "poulet-tikka-massala", "butter-chicken"]))
     expect(results).not.toContain("biryani-agneau")
   })
 

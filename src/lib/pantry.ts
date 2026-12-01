@@ -308,6 +308,7 @@ export const PANTRY_ITEMS: PantryItem[] = [
   item("couscous-spices", "spices", "Épices à couscous", "Couscous spice mix", "Spezie per couscous", ["couscous spice mix", "ras el hanout"]),
   item("ground-coriander", "spices", "Coriandre en poudre", "Ground coriander", "Coriandolo in polvere", ["ground coriander"]),
   item("fennel-seeds", "spices", "Fenouil en poudre", "Ground fennel", "Finocchio in polvere", ["ground fennel"]),
+  item("fenugreek", "spices", "Fenugrec (kasuri methi)", "Fenugreek (kasuri methi)", "Fieno greco (kasuri methi)", ["kasuri methi", "fenugreek"]),
   item("four-spice", "spices", "Quatre-épices", "Four-spice mix", "Quattro spezie", ["four-spice mix", "four spice"]),
 ]
 
