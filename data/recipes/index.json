@@ -21220,5 +21220,141 @@
     },
     "stepCount": 3,
     "ingredientCount": 6
+  },
+  {
+    "slug": "butter-chicken",
+    "title": "Butter chicken",
+    "description": "Poulet mariné au yaourt et aux épices, grillé puis mijoté dans une sauce onctueuse à la tomate, aux noix de cajou et au beurre, relevée d'un chili oil maison.",
+    "images": {
+      "cover": "images/recipes/butter-chicken/cover.webp",
+      "web": "images/recipes/butter-chicken/web.webp"
+    },
+    "imageCredit": {
+      "author": "Ateliers Relief"
+    },
+    "prepTime": 60,
+    "cookTime": 60,
+    "servings": 4,
+    "difficulty": "Medio",
+    "category": "Secondi",
+    "tags": [
+      "mijoté",
+      "grillé",
+      "indien",
+      "curry",
+      "poulet",
+      "plat-principal",
+      "épicé",
+      "onctueux",
+      "réconfortant",
+      "gourmand",
+      "convivial",
+      "hiver",
+      "chaud"
+    ],
+    "translations": {
+      "en": {
+        "title": "Butter chicken",
+        "description": "Chicken marinated in yogurt and spices, grilled then simmered in a creamy tomato, cashew and butter sauce, lifted with homemade chili oil.",
+        "tags": [
+          "simmered",
+          "grilled",
+          "indian",
+          "curry",
+          "chicken",
+          "main-course",
+          "spicy",
+          "creamy",
+          "comforting",
+          "indulgent",
+          "convivial",
+          "winter",
+          "hot"
+        ]
+      },
+      "it": {
+        "title": "Butter chicken",
+        "description": "Pollo marinato nello yogurt e nelle spezie, grigliato e poi cotto in una salsa cremosa al pomodoro, anacardi e burro, ravvivata da un chili oil fatto in casa.",
+        "tags": [
+          "stufato",
+          "grigliato",
+          "indiano",
+          "curry",
+          "pollo",
+          "piatto-principale",
+          "speziato",
+          "cremoso",
+          "confortante",
+          "goloso",
+          "conviviale",
+          "inverno",
+          "caldo"
+        ]
+      }
+    },
+    "stepCount": 7,
+    "ingredientCount": 28
+  },
+  {
+    "slug": "pains-naans-beurre-a-l-ail",
+    "title": "Pains naans au beurre d'ail",
+    "description": "Naans moelleux au yaourt grec, cuits à la poêle sans matière grasse puis badigeonnés d'un beurre à l'ail et au persil.",
+    "images": {
+      "cover": "images/recipes/pains-naans-beurre-a-l-ail/cover.webp",
+      "web": "images/recipes/pains-naans-beurre-a-l-ail/web.webp"
+    },
+    "imageCredit": {
+      "author": "Ateliers Relief"
+    },
+    "prepTime": 90,
+    "cookTime": 20,
+    "servings": 6,
+    "difficulty": "Medio",
+    "category": "Pane",
+    "tags": [
+      "poêle",
+      "indien",
+      "végétarien",
+      "moelleux",
+      "à-partager",
+      "convivial",
+      "gourmand",
+      "chaud",
+      "robot-pâtissier"
+    ],
+    "translations": {
+      "en": {
+        "title": "Garlic butter naans",
+        "description": "Soft Greek yogurt naans, cooked in a dry pan then brushed with garlic and parsley butter.",
+        "tags": [
+          "pan-fried",
+          "indian",
+          "vegetarian",
+          "soft",
+          "to-share",
+          "convivial",
+          "indulgent",
+          "hot",
+          "stand-mixer"
+        ]
+      },
+      "it": {
+        "title": "Pane naan al burro all'aglio",
+        "description": "Naan soffici allo yogurt greco, cotti in padella senza grassi e poi spennellati con burro all'aglio e prezzemolo.",
+        "tags": [
+          "padella",
+          "indiano",
+          "vegetariano",
+          "morbido",
+          "da-condividere",
+          "conviviale",
+          "goloso",
+          "caldo",
+          "planetaria"
+        ]
+      }
+    },
+    "stepCount": 6,
+    "ingredientCount": 10
   }
 ]

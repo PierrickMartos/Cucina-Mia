@@ -1,0 +1,215 @@
+{
+  "slug": "pains-naans-beurre-a-l-ail",
+  "title": "Pains naans au beurre d'ail",
+  "description": "Naans moelleux au yaourt grec, cuits à la poêle sans matière grasse puis badigeonnés d'un beurre à l'ail et au persil.",
+  "images": {
+    "cover": "images/recipes/pains-naans-beurre-a-l-ail/cover.webp",
+    "web": "images/recipes/pains-naans-beurre-a-l-ail/web.webp"
+  },
+  "imageCredit": {
+    "author": "Ateliers Relief"
+  },
+  "prepTime": 90,
+  "cookTime": 20,
+  "servings": 6,
+  "difficulty": "Medio",
+  "category": "Pane",
+  "tags": [
+    "poêle",
+    "indien",
+    "végétarien",
+    "moelleux",
+    "à-partager",
+    "convivial",
+    "gourmand",
+    "chaud",
+    "robot-pâtissier"
+  ],
+  "ingredients": [
+    {
+      "group": "Pour les pains",
+      "items": [
+        "300 g de farine",
+        "120 g d'eau tiède",
+        "8 g de levure déshydratée (ou 16 g de levure fraîche)",
+        "6 g de sel",
+        "15 g de sucre",
+        "80 g de yaourt grec",
+        "2 c. à soupe d'huile d'olive (Quanto basta)"
+      ]
+    },
+    {
+      "group": "Pour le beurre à l'ail",
+      "items": [
+        "2 gousses d'ail",
+        "1/2 botte de persil",
+        "40 g de beurre"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "text": "Faire chauffer l'eau entre 35 et 38 °C. Dans un récipient, mélanger l'eau, la levure et le sucre. Fouetter rapidement et laisser reposer 8 à 10 minutes pour que la levure s'active.",
+      "timers": [8]
+    },
+    {
+      "text": "Dans le bol d'un robot, verser la farine et le sel, mélanger au fouet. Ajouter ensuite le yaourt grec, un généreux filet d'huile d'olive, puis la levure une fois qu'elle a bien reposé et présente de petites bulles en surface."
+    },
+    {
+      "text": "Pétrir au crochet, à vitesse réduite (1 ou 2 maximum), pendant une dizaine de minutes. Lorsque la pâte est souple (encore un peu collante, c'est normal), la transvaser sur le plan de travail, faire quelques rabats et bouler. Laisser pousser 1 h à 1 h 30 dans un récipient hermétique (ou un cul-de-poule couvert d'un torchon), dans une chambre de pousse (four à 40 °C par exemple) ou dans une pièce chaude.",
+      "timers": [10, 60]
+    },
+    {
+      "text": "Après la pousse, reformer une boule sans retravailler la pâte. La diviser en 6 à 8 pâtons de poids égal. Bouler chaque pâton en le faisant rouler sous la paume de la main pour lui donner une forme bien ronde. Couvrir d'un torchon humide et laisser reposer 5 à 10 minutes.",
+      "timers": [5]
+    },
+    {
+      "text": "Faire chauffer une poêle (idéalement une crêpière ou une poêle en fonte). Étaler les pâtons au rouleau à pâtisserie, puis déposer chaque pain dans la poêle bien chaude, sans matière grasse. Cuire quelques minutes jusqu'à ce que le pain soit joliment coloré, retourner et cuire quelques minutes de l'autre côté. Réserver les pains cuits sous un torchon pour qu'ils gardent leur humidité. Bien surveiller la température de la poêle pour que les pains ne brûlent pas."
+    },
+    {
+      "text": "Préparer le beurre à l'ail : ciseler le persil, hacher l'ail, faire fondre le beurre au micro-ondes puis y ajouter les herbes et l'ail. Badigeonner les naans de beurre à l'ail au pinceau et déguster immédiatement."
+    }
+  ],
+  "tips": [
+    "La pâte reste un peu collante après le pétrissage : c'est normal, ne pas ajouter de farine.",
+    "Parfaits avec le butter chicken du même atelier."
+  ],
+  "history": "Recette du cours de cuisine indienne suivi avec Amélie le 1er décembre 2026 aux Ateliers Relief, à Nantes.",
+  "source": "Ateliers Relief, Nantes (cours du 1er décembre 2026 avec Amélie)",
+  "originalSource": {
+    "type": "pdf",
+    "data": "images/recipes/pains-naans-beurre-a-l-ail/source.pdf"
+  },
+  "related": [
+    "naans-nature",
+    "naans-au-fromage",
+    "pain-pita-turbo",
+    "butter-chicken"
+  ],
+  "translations": {
+    "en": {
+      "title": "Garlic butter naans",
+      "description": "Soft Greek yogurt naans, cooked in a dry pan then brushed with garlic and parsley butter.",
+      "tags": [
+        "pan-fried",
+        "indian",
+        "vegetarian",
+        "soft",
+        "to-share",
+        "convivial",
+        "indulgent",
+        "hot",
+        "stand-mixer"
+      ],
+      "ingredients": [
+        {
+          "group": "For the breads",
+          "items": [
+            "300 g flour",
+            "120 g lukewarm water",
+            "8 g dried yeast (or 16 g fresh yeast)",
+            "6 g salt",
+            "15 g sugar",
+            "80 g Greek yogurt",
+            "2 tablespoons olive oil (Quanto basta)"
+          ]
+        },
+        {
+          "group": "For the garlic butter",
+          "items": [
+            "2 garlic cloves",
+            "1/2 bunch of parsley",
+            "40 g butter"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Heat the water to 35-38 °C. In a bowl, mix the water, yeast and sugar. Whisk quickly and leave to rest for 8 to 10 minutes so the yeast activates."
+        },
+        {
+          "text": "In the bowl of a stand mixer, add the flour and salt and whisk together. Then add the Greek yogurt, a generous drizzle of olive oil, and the yeast once it has rested and shows small bubbles on top."
+        },
+        {
+          "text": "Knead with the dough hook on low speed (1 or 2 at most) for about 10 minutes. When the dough is supple (still a little sticky, that's normal), turn it out onto the work surface, fold it over itself a few times and shape it into a ball. Leave to rise for 1 hour to 1 hour 30 in an airtight container (or a bowl covered with a cloth), in a proofing chamber (oven at 40 °C, for example) or a warm room."
+        },
+        {
+          "text": "After rising, reshape into a ball without kneading the dough again. Divide it into 6 to 8 pieces of equal weight. Shape each piece into a ball by rolling it under the palm of your hand until nicely round. Cover with a damp cloth and leave to rest for 5 to 10 minutes."
+        },
+        {
+          "text": "Heat a frying pan (ideally a crêpe pan or a cast-iron pan). Roll out the pieces with a rolling pin, then place each bread in the very hot pan, without any fat. Cook for a few minutes until nicely browned, turn over and cook for a few minutes on the other side. Keep the cooked breads under a cloth so they stay moist. Watch the pan temperature carefully so the breads do not burn."
+        },
+        {
+          "text": "Make the garlic butter: chop the parsley, mince the garlic, melt the butter in the microwave and stir in the herbs and garlic. Brush the naans with the garlic butter and eat right away."
+        }
+      ],
+      "tips": [
+        "The dough stays a little sticky after kneading: that's normal, do not add flour.",
+        "Perfect with the butter chicken from the same class."
+      ],
+      "history": "Recipe from the Indian cooking class taken with Amélie on 1 December 2026 at Ateliers Relief, in Nantes."
+    },
+    "it": {
+      "title": "Pane naan al burro all'aglio",
+      "description": "Naan soffici allo yogurt greco, cotti in padella senza grassi e poi spennellati con burro all'aglio e prezzemolo.",
+      "tags": [
+        "padella",
+        "indiano",
+        "vegetariano",
+        "morbido",
+        "da-condividere",
+        "conviviale",
+        "goloso",
+        "caldo",
+        "planetaria"
+      ],
+      "ingredients": [
+        {
+          "group": "Per i pani",
+          "items": [
+            "300 g di farina",
+            "120 g di acqua tiepida",
+            "8 g di lievito secco (o 16 g di lievito fresco)",
+            "6 g di sale",
+            "15 g di zucchero",
+            "80 g di yogurt greco",
+            "2 cucchiai di olio d'oliva (Quanto basta)"
+          ]
+        },
+        {
+          "group": "Per il burro all'aglio",
+          "items": [
+            "2 spicchi d'aglio",
+            "1/2 mazzetto di prezzemolo",
+            "40 g di burro"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Scaldare l'acqua a 35-38 °C. In una ciotola mescolare l'acqua, il lievito e lo zucchero. Sbattere velocemente e lasciare riposare 8-10 minuti perché il lievito si attivi."
+        },
+        {
+          "text": "Nella ciotola della planetaria versare la farina e il sale e mescolare con la frusta. Aggiungere poi lo yogurt greco, un generoso filo d'olio d'oliva e infine il lievito, quando ha riposato bene e presenta piccole bolle in superficie."
+        },
+        {
+          "text": "Impastare con il gancio a velocità bassa (1 o 2 al massimo) per una decina di minuti. Quando l'impasto è morbido (ancora un po' appiccicoso, è normale), trasferirlo sul piano di lavoro, fare qualche piega e formare una palla. Lasciare lievitare da 1 ora a 1 ora e 30 in un contenitore ermetico (o una ciotola coperta da un canovaccio), in una cella di lievitazione (forno a 40 °C, per esempio) o in una stanza calda."
+        },
+        {
+          "text": "Dopo la lievitazione, riformare una palla senza lavorare di nuovo l'impasto. Dividerlo in 6-8 panetti dello stesso peso. Arrotondare ogni panetto facendolo rotolare sotto il palmo della mano. Coprire con un canovaccio umido e lasciare riposare 5-10 minuti."
+        },
+        {
+          "text": "Scaldare una padella (ideale una crêpiera o una padella di ghisa). Stendere i panetti con il mattarello, poi adagiare ogni pane nella padella ben calda, senza grassi. Cuocere qualche minuto finché è ben dorato, girare e cuocere qualche minuto dall'altro lato. Tenere i pani cotti sotto un canovaccio perché restino morbidi. Controllare bene la temperatura della padella perché i pani non brucino."
+        },
+        {
+          "text": "Preparare il burro all'aglio: tritare il prezzemolo e l'aglio, fondere il burro al microonde e unirvi le erbe e l'aglio. Spennellare i naan con il burro all'aglio e gustare subito."
+        }
+      ],
+      "tips": [
+        "Dopo l'impasto la pasta resta un po' appiccicosa: è normale, non aggiungere farina.",
+        "Perfetti con il butter chicken dello stesso corso."
+      ],
+      "history": "Ricetta del corso di cucina indiana seguito con Amélie il 1° dicembre 2026 agli Ateliers Relief, a Nantes."
+    }
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "slug": "butter-chicken",
+  "title": "Butter chicken",
+  "description": "Poulet mariné au yaourt et aux épices, grillé puis mijoté dans une sauce onctueuse à la tomate, aux noix de cajou et au beurre, relevée d'un chili oil maison.",
+  "images": {
+    "cover": "images/recipes/butter-chicken/cover.webp",
+    "web": "images/recipes/butter-chicken/web.webp"
+  },
+  "imageCredit": {
+    "author": "Ateliers Relief"
+  },
+  "prepTime": 60,
+  "cookTime": 60,
+  "servings": 4,
+  "difficulty": "Medio",
+  "category": "Secondi",
+  "tags": [
+    "mijoté",
+    "grillé",
+    "indien",
+    "curry",
+    "poulet",
+    "plat-principal",
+    "épicé",
+    "onctueux",
+    "réconfortant",
+    "gourmand",
+    "convivial",
+    "hiver",
+    "chaud"
+  ],
+  "ingredients": [
+    {
+      "group": "Pour la marinade et le chili oil",
+      "items": [
+        "600 g de filets de poulet",
+        "130 g de yaourt grec",
+        "1 gousse d'ail en purée",
+        "1 c. à café de gingembre frais en purée",
+        "1 c. à soupe de jus de citron",
+        "1/2 c. à café de coriandre en poudre",
+        "1 c. à café de cumin en poudre",
+        "1/2 c. à café de kasuri methi (feuilles de fenugrec séchées)",
+        "1/2 c. à café de garam masala",
+        "3 c. à soupe d'huile de moutarde ou d'huile neutre",
+        "1 c. à soupe de poudre de piment (chili powder)",
+        "1/2 c. à café de sel"
+      ]
+    },
+    {
+      "group": "Pour la sauce",
+      "items": [
+        "1 boîte de tomates pelées (Mutti), ou des tomates fraîches en été",
+        "100 g de noix de cajou",
+        "2 à 3 piments longs séchés",
+        "20 cl d'eau",
+        "20 g de beurre clarifié (ghee)",
+        "1 c. à soupe d'ail et de gingembre hachés",
+        "1 c. à soupe de poudre de piment",
+        "2 c. à soupe de cassonade",
+        "1/4 c. à café de cardamome en poudre",
+        "350 ml de lait",
+        "3 c. à soupe de crème fraîche liquide",
+        "20 g de beurre fondu",
+        "1/2 c. à café de garam masala",
+        "1 à 2 c. à soupe de kasuri methi",
+        "1 c. à café de jus de citron",
+        "Sel et poivre"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "text": "Préparer le chili oil : dans une petite casserole, faire chauffer l'huile de moutarde. Lorsqu'elle fume légèrement, couper le feu et la verser dans un récipient. Ajouter la poudre de piment, mélanger et laisser refroidir."
+    },
+    {
+      "text": "Dans un récipient, mélanger le yaourt grec et toutes les épices moulues, puis verser la quantité de chili oil souhaitée. Couper les filets de poulet en cubes, saler, ajouter l'ail et le gingembre en purée et le jus de citron. Bien mélanger. Verser la marinade sur le poulet, mélanger et placer au frais pendant au moins 30 minutes.",
+      "timers": [30]
+    },
+    {
+      "text": "Pendant ce temps, préparer la sauce : dans une casserole, verser un filet d'huile et ajouter les tomates, les noix de cajou, les piments séchés, 1/2 c. à café de sel et l'eau. Faire mijoter une vingtaine de minutes en remuant régulièrement. Mixer au blender, puis passer au chinois pour obtenir une sauce lisse.",
+      "timers": [20]
+    },
+    {
+      "text": "Faire griller les morceaux de poulet au grill ou à la poêle avec un filet d'huile jusqu'à coloration. Débarrasser dans un bol et ajouter la cuillère à café de jus de citron en fin de cuisson."
+    },
+    {
+      "text": "Dans une cocotte, faire revenir le beurre clarifié avec l'ail et le gingembre hachés, puis ajouter la poudre de piment. Bien mélanger. Ajouter la sauce, la cassonade et la cardamome, mélanger. Verser ensuite le lait et porter doucement à ébullition. Couvrir et laisser cuire une vingtaine de minutes en remuant de temps en temps. Terminer la sauce en ajoutant la crème liquide, le beurre fondu, le garam masala et le kasuri methi, puis saler et poivrer.",
+      "timers": [20]
+    },
+    {
+      "text": "Ajouter les morceaux de poulet dans la sauce et laisser mijoter 3 à 5 minutes.",
+      "timers": [3]
+    },
+    {
+      "text": "Servir très chaud, avec un filet de crème liquide et un peu de beurre fondu."
+    }
+  ],
+  "tips": [
+    "Le chili oil se dose selon les goûts : n'en verser qu'une partie dans la marinade pour un plat plus doux.",
+    "Servir avec du riz basmati et des pains naans au beurre d'ail."
+  ],
+  "history": "Recette du cours de cuisine indienne suivi avec Amélie le 1er décembre 2026 aux Ateliers Relief, à Nantes.",
+  "source": "Ateliers Relief, Nantes (cours du 1er décembre 2026 avec Amélie)",
+  "originalSource": {
+    "type": "pdf",
+    "data": "images/recipes/butter-chicken/source.pdf"
+  },
+  "related": [
+    "poulet-tikka-massala",
+    "poulet-korma-riz-basmati",
+    "poulet-au-curry",
+    "pains-naans-beurre-a-l-ail"
+  ],
+  "translations": {
+    "en": {
+      "title": "Butter chicken",
+      "description": "Chicken marinated in yogurt and spices, grilled then simmered in a creamy tomato, cashew and butter sauce, lifted with homemade chili oil.",
+      "tags": [
+        "simmered",
+        "grilled",
+        "indian",
+        "curry",
+        "chicken",
+        "main-course",
+        "spicy",
+        "creamy",
+        "comforting",
+        "indulgent",
+        "convivial",
+        "winter",
+        "hot"
+      ],
+      "ingredients": [
+        {
+          "group": "For the marinade and chili oil",
+          "items": [
+            "600 g chicken breast fillets",
+            "130 g Greek yogurt",
+            "1 garlic clove, crushed to a paste",
+            "1 teaspoon fresh ginger paste",
+            "1 tablespoon lemon juice",
+            "1/2 teaspoon ground coriander",
+            "1 teaspoon ground cumin",
+            "1/2 teaspoon kasuri methi (dried fenugreek leaves)",
+            "1/2 teaspoon garam masala",
+            "3 tablespoons mustard oil or neutral oil",
+            "1 tablespoon chili powder",
+            "1/2 teaspoon salt"
+          ]
+        },
+        {
+          "group": "For the sauce",
+          "items": [
+            "1 can of peeled tomatoes (Mutti), or fresh tomatoes in summer",
+            "100 g cashew nuts",
+            "2 to 3 long dried chillies",
+            "20 cl water",
+            "20 g clarified butter (ghee)",
+            "1 tablespoon chopped garlic and ginger",
+            "1 tablespoon chili powder",
+            "2 tablespoons brown sugar",
+            "1/4 teaspoon ground cardamom",
+            "350 ml milk",
+            "3 tablespoons liquid cream",
+            "20 g melted butter",
+            "1/2 teaspoon garam masala",
+            "1 to 2 tablespoons kasuri methi",
+            "1 teaspoon lemon juice",
+            "Salt and pepper"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Make the chili oil: heat the mustard oil in a small saucepan. When it starts to smoke lightly, turn off the heat and pour it into a bowl. Add the chili powder, stir and leave to cool."
+        },
+        {
+          "text": "In a bowl, mix the Greek yogurt with all the ground spices, then pour in as much chili oil as you like. Cut the chicken fillets into cubes, season with salt, add the garlic and ginger paste and the lemon juice. Mix well. Pour the marinade over the chicken, stir and refrigerate for at least 30 minutes."
+        },
+        {
+          "text": "Meanwhile, make the sauce: pour a drizzle of oil into a saucepan and add the tomatoes, cashews, dried chillies, 1/2 teaspoon of salt and the water. Simmer for about 20 minutes, stirring regularly. Blend, then pass through a fine sieve for a smooth sauce."
+        },
+        {
+          "text": "Grill the chicken pieces on a grill or in a pan with a drizzle of oil until browned. Transfer to a bowl and add the teaspoon of lemon juice at the end of cooking."
+        },
+        {
+          "text": "In a casserole dish, fry the clarified butter with the chopped garlic and ginger, then add the chili powder. Mix well. Add the sauce, brown sugar and cardamom and stir. Pour in the milk and slowly bring to the boil. Cover and cook for about 20 minutes, stirring from time to time. Finish the sauce with the cream, melted butter, garam masala and kasuri methi, then season with salt and pepper."
+        },
+        {
+          "text": "Add the chicken pieces to the sauce and simmer for 3 to 5 minutes."
+        },
+        {
+          "text": "Serve piping hot, with a drizzle of cream and a little melted butter."
+        }
+      ],
+      "tips": [
+        "Adjust the chili oil to taste: add only part of it to the marinade for a milder dish.",
+        "Serve with basmati rice and garlic butter naans."
+      ],
+      "history": "Recipe from the Indian cooking class taken with Amélie on 1 December 2026 at Ateliers Relief, in Nantes."
+    },
+    "it": {
+      "title": "Butter chicken",
+      "description": "Pollo marinato nello yogurt e nelle spezie, grigliato e poi cotto in una salsa cremosa al pomodoro, anacardi e burro, ravvivata da un chili oil fatto in casa.",
+      "tags": [
+        "stufato",
+        "grigliato",
+        "indiano",
+        "curry",
+        "pollo",
+        "piatto-principale",
+        "speziato",
+        "cremoso",
+        "confortante",
+        "goloso",
+        "conviviale",
+        "inverno",
+        "caldo"
+      ],
+      "ingredients": [
+        {
+          "group": "Per la marinata e il chili oil",
+          "items": [
+            "600 g di filetti di pollo",
+            "130 g di yogurt greco",
+            "1 spicchio d'aglio ridotto in purea",
+            "1 cucchiaino di zenzero fresco in purea",
+            "1 cucchiaio di succo di limone",
+            "1/2 cucchiaino di coriandolo in polvere",
+            "1 cucchiaino di cumino in polvere",
+            "1/2 cucchiaino di kasuri methi (foglie di fieno greco essiccate)",
+            "1/2 cucchiaino di garam masala",
+            "3 cucchiai di olio di senape o olio neutro",
+            "1 cucchiaio di peperoncino in polvere (chili powder)",
+            "1/2 cucchiaino di sale"
+          ]
+        },
+        {
+          "group": "Per la salsa",
+          "items": [
+            "1 barattolo di pomodori pelati (Mutti), o pomodori freschi d'estate",
+            "100 g di anacardi",
+            "2-3 peperoncini lunghi secchi",
+            "20 cl di acqua",
+            "20 g di burro chiarificato (ghee)",
+            "1 cucchiaio di aglio e zenzero tritati",
+            "1 cucchiaio di peperoncino in polvere",
+            "2 cucchiai di zucchero di canna",
+            "1/4 cucchiaino di cardamomo in polvere",
+            "350 ml di latte",
+            "3 cucchiai di panna liquida",
+            "20 g di burro fuso",
+            "1/2 cucchiaino di garam masala",
+            "1-2 cucchiai di kasuri methi",
+            "1 cucchiaino di succo di limone",
+            "Sale e pepe"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Preparare il chili oil: in un pentolino scaldare l'olio di senape. Quando inizia a fumare leggermente, spegnere il fuoco e versarlo in una ciotola. Aggiungere il peperoncino in polvere, mescolare e lasciare raffreddare."
+        },
+        {
+          "text": "In una ciotola mescolare lo yogurt greco con tutte le spezie macinate, poi versare la quantità di chili oil desiderata. Tagliare i filetti di pollo a cubetti, salare, aggiungere l'aglio e lo zenzero in purea e il succo di limone. Mescolare bene. Versare la marinata sul pollo, mescolare e mettere in frigorifero per almeno 30 minuti."
+        },
+        {
+          "text": "Nel frattempo preparare la salsa: in una casseruola versare un filo d'olio e aggiungere i pomodori, gli anacardi, i peperoncini secchi, 1/2 cucchiaino di sale e l'acqua. Cuocere a fuoco lento per una ventina di minuti, mescolando spesso. Frullare, poi passare al colino fine per ottenere una salsa liscia."
+        },
+        {
+          "text": "Grigliare i pezzi di pollo alla griglia o in padella con un filo d'olio finché sono dorati. Trasferirli in una ciotola e aggiungere il cucchiaino di succo di limone a fine cottura."
+        },
+        {
+          "text": "In una casseruola rosolare il burro chiarificato con l'aglio e lo zenzero tritati, poi aggiungere il peperoncino in polvere. Mescolare bene. Aggiungere la salsa, lo zucchero di canna e il cardamomo, mescolare. Versare il latte e portare dolcemente a ebollizione. Coprire e cuocere una ventina di minuti, mescolando di tanto in tanto. Completare la salsa con la panna, il burro fuso, il garam masala e il kasuri methi, poi salare e pepare."
+        },
+        {
+          "text": "Aggiungere i pezzi di pollo nella salsa e cuocere per 3-5 minuti."
+        },
+        {
+          "text": "Servire ben caldo, con un filo di panna liquida e un po' di burro fuso."
+        }
+      ],
+      "tips": [
+        "Dosare il chili oil secondo i gusti: versarne solo una parte nella marinata per un piatto più delicato.",
+        "Servire con riso basmati e pane naan al burro all'aglio."
+      ],
+      "history": "Ricetta del corso di cucina indiana seguito con Amélie il 1° dicembre 2026 agli Ateliers Relief, a Nantes."
+    }
+  }
+}
