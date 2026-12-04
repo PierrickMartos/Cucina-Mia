@@ -1,0 +1,318 @@
+{
+  "slug": "cake-au-citron-pierre-herme",
+  "title": "Cake au citron de Pierre Hermé",
+  "description": "Le cake au citron du chef Pierre Hermé, moelleux grâce à la crème liquide, parfumé aux zestes infusés dans le sucre et imbibé d'un sirop au citron.",
+  "images": {
+    "cover": "images/recipes/cake-au-citron-pierre-herme/cover.webp",
+    "web": "images/recipes/cake-au-citron-pierre-herme/web.webp"
+  },
+  "imageCredit": {
+    "author": "Madame fait des gâteaux",
+    "url": "https://madamefaitdesgateaux.com/2026/01/11/lincontournable-recette-du-cake-au-citron-de-pierre-herme/"
+  },
+  "prepTime": 35,
+  "cookTime": 45,
+  "servings": 10,
+  "difficulty": "Facile",
+  "category": "Dolci",
+  "tags": [
+    "four",
+    "dessert",
+    "goûter",
+    "citron",
+    "agrumes",
+    "moelleux",
+    "fondant",
+    "acidulé",
+    "français",
+    "classique",
+    "facile",
+    "gourmand",
+    "toute-la-famille",
+    "pique-nique"
+  ],
+  "ingredients": [
+    {
+      "group": "Pour le cake",
+      "items": [
+        "1 gros citron non traité (zestes)",
+        "200 g de sucre en poudre",
+        "65 g de beurre (fondu, pas brûlant)",
+        "3 œufs",
+        "95 g de crème liquide entière",
+        "2 cuillères à soupe de rhum (facultatif)",
+        "190 g de farine",
+        "1/2 cuillère à café de levure chimique",
+        "1 pincée de sel",
+        "Beurre pommade pour l'incision",
+        "Beurre et farine pour le moule"
+      ]
+    },
+    {
+      "group": "Pour le sirop d'imbibage",
+      "items": [
+        "75 g d'eau minérale",
+        "30 g de sucre en poudre",
+        "1 cuillère à soupe de jus de citron"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "text": "Prélever les zestes du citron et les mélanger au sucre en poudre. Laisser infuser au moins 15 minutes.",
+      "timers": [
+        15
+      ]
+    },
+    {
+      "text": "Faire fondre le beurre et le réserver : il ne doit pas être brûlant au moment de l'incorporer."
+    },
+    {
+      "text": "Préchauffer le four à 160 °C, chaleur tournante."
+    },
+    {
+      "text": "Fouetter les œufs avec le sucre parfumé au citron pendant quelques minutes : le mélange doit blanchir et augmenter de volume."
+    },
+    {
+      "text": "Verser en filet la crème liquide, puis le rhum si vous en utilisez."
+    },
+    {
+      "text": "Tamiser la farine avec la levure et l'ajouter progressivement en mélangeant délicatement à la maryse. Ajouter la pincée de sel."
+    },
+    {
+      "text": "Terminer avec le beurre fondu tiède, en mélangeant toujours délicatement à la maryse, du bas vers le haut."
+    },
+    {
+      "text": "Verser la pâte dans un moule à cake de 20 cm beurré et fariné."
+    },
+    {
+      "text": "Faire une incision sur toute la longueur du cake avec un couteau et y déposer un filet de beurre pommade : le cake sera bien bombé."
+    },
+    {
+      "text": "Enfourner pour 40 à 45 minutes. Le cake est cuit quand la lame d'un couteau plantée au centre ressort sèche.",
+      "timers": [
+        40
+      ]
+    },
+    {
+      "text": "Pendant la cuisson, préparer le sirop : porter à ébullition l'eau et le sucre dans une casserole. Retirer du feu, ajouter le jus de citron et mélanger."
+    },
+    {
+      "text": "Démouler le cake quelques minutes après la sortie du four et le poser encore tiède sur une grille, avec une plaque ou une feuille de cellophane dessous."
+    },
+    {
+      "text": "Imbiber le cake au pinceau avec le sirop encore chaud, puis le laisser refroidir avant de le déguster."
+    }
+  ],
+  "tips": [
+    "Utiliser un citron bio ou non traité et ne prélever que le zeste jaune : la partie blanche est amère.",
+    "Sortir les ingrédients à l'avance : ils doivent être à température ambiante.",
+    "La crème liquide garde le cake moelleux : en refroidissant, le beurre fige, la crème non.",
+    "Une cuisson longue et douce, entre 160 et 165 °C, évite une croûte trop cuite et un cœur pas assez cuit.",
+    "Madame fait des gâteaux ne met pas de rhum et met 2 cuillères à soupe de jus de citron dans le sirop au lieu d'une.",
+    "Conserver le cake dans une boîte hermétique."
+  ],
+  "source": "Pierre Hermé, via Madame fait des gâteaux",
+  "originalSource": {
+    "type": "url",
+    "data": "https://madamefaitdesgateaux.com/2026/01/11/lincontournable-recette-du-cake-au-citron-de-pierre-herme/"
+  },
+  "related": [
+    "fondant-a-l-orange",
+    "cake-aux-fruits",
+    "verrines-tarte-citron-meringuee",
+    "gateaux-ananas-mojito"
+  ],
+  "translations": {
+    "en": {
+      "title": "Pierre Hermé's lemon cake",
+      "description": "Pastry chef Pierre Hermé's lemon loaf cake, kept soft by cream, scented with zest steeped in sugar and soaked with a lemon syrup.",
+      "tags": [
+        "oven",
+        "dessert",
+        "afternoon-snack",
+        "lemon",
+        "citrus",
+        "soft",
+        "melt-in-the-mouth",
+        "tangy",
+        "french",
+        "classic",
+        "easy",
+        "indulgent",
+        "family-friendly",
+        "picnic"
+      ],
+      "ingredients": [
+        {
+          "group": "For the cake",
+          "items": [
+            "1 large unwaxed lemon (zest)",
+            "200 g caster sugar",
+            "65 g butter (melted, not hot)",
+            "3 eggs",
+            "95 g whole liquid cream",
+            "2 tablespoons rum (optional)",
+            "190 g flour",
+            "1/2 teaspoon baking powder",
+            "1 pinch of salt",
+            "Softened butter for the slit",
+            "Butter and flour for the tin"
+          ]
+        },
+        {
+          "group": "For the soaking syrup",
+          "items": [
+            "75 g mineral water",
+            "30 g caster sugar",
+            "1 tablespoon lemon juice"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Zest the lemon and mix the zest with the caster sugar. Leave to infuse for at least 15 minutes."
+        },
+        {
+          "text": "Melt the butter and set it aside: it must not be hot when you add it."
+        },
+        {
+          "text": "Preheat the oven to 160 °C (fan)."
+        },
+        {
+          "text": "Whisk the eggs with the lemon-scented sugar for a few minutes, until the mixture turns pale and grows in volume."
+        },
+        {
+          "text": "Pour in the cream in a thin stream, then the rum if using."
+        },
+        {
+          "text": "Sift the flour with the baking powder and add it little by little, folding gently with a spatula. Add the pinch of salt."
+        },
+        {
+          "text": "Finish with the warm melted butter, still folding gently with the spatula, from the bottom up."
+        },
+        {
+          "text": "Pour the batter into a buttered and floured 20 cm loaf tin."
+        },
+        {
+          "text": "Make a slit along the whole length of the cake with a knife and pipe a line of softened butter into it: the cake will rise into a nice dome."
+        },
+        {
+          "text": "Bake for 40 to 45 minutes. The cake is done when a knife blade inserted in the centre comes out dry."
+        },
+        {
+          "text": "While it bakes, make the syrup: bring the water and sugar to the boil in a saucepan. Take off the heat, add the lemon juice and stir."
+        },
+        {
+          "text": "Turn the cake out a few minutes after it comes out of the oven and set it, still warm, on a rack with a tray or a sheet of cling film underneath."
+        },
+        {
+          "text": "Brush the cake with the still-hot syrup, then let it cool before serving."
+        }
+      ],
+      "tips": [
+        "Use an organic or unwaxed lemon and only take the yellow zest: the white pith is bitter.",
+        "Take the ingredients out ahead of time: they must be at room temperature.",
+        "The cream keeps the cake soft: butter sets as it cools, cream does not.",
+        "A long, gentle bake between 160 and 165 °C avoids an overcooked crust and an undercooked centre.",
+        "Madame fait des gâteaux leaves out the rum and puts 2 tablespoons of lemon juice in the syrup instead of one.",
+        "Keep the cake in an airtight box."
+      ]
+    },
+    "it": {
+      "title": "Plumcake al limone di Pierre Hermé",
+      "description": "Il plumcake al limone dello chef Pierre Hermé, soffice grazie alla panna, profumato con le scorze lasciate in infusione nello zucchero e bagnato con uno sciroppo al limone.",
+      "tags": [
+        "forno",
+        "dolce",
+        "merenda",
+        "limone",
+        "agrumi",
+        "soffice",
+        "fondente",
+        "acidulo",
+        "francese",
+        "classico",
+        "facile",
+        "goloso",
+        "tutta-la-famiglia",
+        "picnic"
+      ],
+      "ingredients": [
+        {
+          "group": "Per il plumcake",
+          "items": [
+            "1 limone grande non trattato (scorza)",
+            "200 g di zucchero semolato",
+            "65 g di burro (fuso, non bollente)",
+            "3 uova",
+            "95 g di panna liquida intera",
+            "2 cucchiai di rum (facoltativo)",
+            "190 g di farina",
+            "1/2 cucchiaino di lievito per dolci",
+            "1 pizzico di sale",
+            "Burro morbido per l'incisione",
+            "Burro e farina per lo stampo"
+          ]
+        },
+        {
+          "group": "Per lo sciroppo",
+          "items": [
+            "75 g di acqua minerale",
+            "30 g di zucchero semolato",
+            "1 cucchiaio di succo di limone"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Grattugiare la scorza del limone e mescolarla allo zucchero semolato. Lasciare in infusione almeno 15 minuti."
+        },
+        {
+          "text": "Fondere il burro e metterlo da parte: non deve essere bollente quando lo si aggiunge."
+        },
+        {
+          "text": "Preriscaldare il forno a 160 °C, modalità ventilata."
+        },
+        {
+          "text": "Montare le uova con lo zucchero profumato al limone per qualche minuto: il composto deve schiarirsi e aumentare di volume."
+        },
+        {
+          "text": "Versare a filo la panna, poi il rum se lo si usa."
+        },
+        {
+          "text": "Setacciare la farina con il lievito e aggiungerla poco alla volta, mescolando delicatamente con una spatola. Aggiungere il pizzico di sale."
+        },
+        {
+          "text": "Finire con il burro fuso tiepido, mescolando sempre delicatamente con la spatola, dal basso verso l'alto."
+        },
+        {
+          "text": "Versare l'impasto in uno stampo da plumcake di 20 cm imburrato e infarinato."
+        },
+        {
+          "text": "Fare un'incisione per tutta la lunghezza del plumcake con un coltello e mettervi un filo di burro morbido: il dolce si gonfierà bene al centro."
+        },
+        {
+          "text": "Infornare per 40-45 minuti. Il plumcake è cotto quando la lama di un coltello infilata al centro esce asciutta."
+        },
+        {
+          "text": "Durante la cottura preparare lo sciroppo: portare a ebollizione l'acqua e lo zucchero in un pentolino. Togliere dal fuoco, aggiungere il succo di limone e mescolare."
+        },
+        {
+          "text": "Sformare il plumcake qualche minuto dopo averlo tolto dal forno e posarlo ancora tiepido su una griglia, con una teglia o un foglio di pellicola sotto."
+        },
+        {
+          "text": "Spennellare il plumcake con lo sciroppo ancora caldo, poi lasciarlo raffreddare prima di gustarlo."
+        }
+      ],
+      "tips": [
+        "Usare un limone biologico o non trattato e prendere solo la scorza gialla: la parte bianca è amara.",
+        "Tirare fuori gli ingredienti in anticipo: devono essere a temperatura ambiente.",
+        "La panna mantiene il dolce soffice: raffreddandosi il burro si rapprende, la panna no.",
+        "Una cottura lunga e dolce, tra 160 e 165 °C, evita una crosta troppo cotta e un cuore poco cotto.",
+        "Madame fait des gâteaux non mette il rum e usa 2 cucchiai di succo di limone nello sciroppo invece di uno.",
+        "Conservare il plumcake in una scatola ermetica."
+      ]
+    }
+  }
+}
