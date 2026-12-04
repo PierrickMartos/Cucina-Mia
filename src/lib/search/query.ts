@@ -97,6 +97,7 @@ export const CONCEPTS: Record<string, string[]> = {
   sandwich: ["sandwich", "tartine", "toast", "dwich"], panino: ["sandwich", "tartine", "toast", "dwich"],
   panini: ["sandwich", "tartine", "toast", "dwich"],
   gateau: ["dessert"], gateaux: ["dessert"], cake: ["dessert"], sucre: ["dessert"],
+  torta: ["dessert"], torte: ["dessert"], plumcake: ["dessert"],
   // Diets, courses, occasions and styles
   veggie: ["vegetarien"], vege: ["vegetarien"], veg: ["vegetarien"], vegan: ["vegetalien"], vegane: ["vegetalien"],
   coeliaque: ["gluten"], celiac: ["gluten"], celiaco: ["gluten"],

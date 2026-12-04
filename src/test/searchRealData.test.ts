@@ -87,6 +87,8 @@ describe("search on the real recipes", () => {
       ["cuisine japonaise", ["katsudon"]],
       ["japanese eggplant", ["aubergines-teriyaki"]],
       ["dessert tropical", ["crumble-ananas-mangue", "tarte-tatin-mangue-espelette"]],
+      ["torta al limone", ["cake-au-citron-pierre-herme"]],
+      ["lemon cake", ["cake-au-citron-pierre-herme"]],
     ]
     for (const [query, expected] of cases) expect(search(query), query).toEqual(expect.arrayContaining(expected))
     for (const slug of search("cuisine française")) expect(byslug.get(slug)!.tags, slug).toContain("français")

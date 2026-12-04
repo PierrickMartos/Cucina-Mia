@@ -21356,5 +21356,83 @@
     },
     "stepCount": 6,
     "ingredientCount": 10
+  },
+  {
+    "slug": "cake-au-citron-pierre-herme",
+    "title": "Cake au citron de Pierre Hermé",
+    "description": "Le cake au citron du chef Pierre Hermé, moelleux grâce à la crème liquide, parfumé aux zestes infusés dans le sucre et imbibé d'un sirop au citron.",
+    "images": {
+      "cover": "images/recipes/cake-au-citron-pierre-herme/cover.webp",
+      "web": "images/recipes/cake-au-citron-pierre-herme/web.webp"
+    },
+    "imageCredit": {
+      "author": "Madame fait des gâteaux",
+      "url": "https://madamefaitdesgateaux.com/2026/01/11/lincontournable-recette-du-cake-au-citron-de-pierre-herme/"
+    },
+    "prepTime": 35,
+    "cookTime": 45,
+    "servings": 10,
+    "difficulty": "Facile",
+    "category": "Dolci",
+    "tags": [
+      "four",
+      "dessert",
+      "goûter",
+      "citron",
+      "agrumes",
+      "moelleux",
+      "fondant",
+      "acidulé",
+      "français",
+      "classique",
+      "facile",
+      "gourmand",
+      "toute-la-famille",
+      "pique-nique"
+    ],
+    "translations": {
+      "en": {
+        "title": "Pierre Hermé's lemon cake",
+        "description": "Pastry chef Pierre Hermé's lemon loaf cake, kept soft by cream, scented with zest steeped in sugar and soaked with a lemon syrup.",
+        "tags": [
+          "oven",
+          "dessert",
+          "afternoon-snack",
+          "lemon",
+          "citrus",
+          "soft",
+          "melt-in-the-mouth",
+          "tangy",
+          "french",
+          "classic",
+          "easy",
+          "indulgent",
+          "family-friendly",
+          "picnic"
+        ]
+      },
+      "it": {
+        "title": "Plumcake al limone di Pierre Hermé",
+        "description": "Il plumcake al limone dello chef Pierre Hermé, soffice grazie alla panna, profumato con le scorze lasciate in infusione nello zucchero e bagnato con uno sciroppo al limone.",
+        "tags": [
+          "forno",
+          "dolce",
+          "merenda",
+          "limone",
+          "agrumi",
+          "soffice",
+          "fondente",
+          "acidulo",
+          "francese",
+          "classico",
+          "facile",
+          "goloso",
+          "tutta-la-famiglia",
+          "picnic"
+        ]
+      }
+    },
+    "stepCount": 13,
+    "ingredientCount": 14
   }
 ]
