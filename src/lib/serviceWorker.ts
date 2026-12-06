@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react"
 import { loadRecipe, loadRecipeIndex } from "@/lib/recipeData"
 import { useFavorites } from "@/lib/savedRecipes"
+import { useLocation } from "react-router-dom"
 import { runWhenIdle } from "@/lib/utils"
 
 const BASE = import.meta.env.BASE_URL
@@ -9,10 +10,38 @@ const BASE = import.meta.env.BASE_URL
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return
   const register = () => {
-    navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).catch(() => { /* Unsupported or blocked */ })
+    navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).then(watchForUpdates).catch(() => { /* Unsupported or blocked */ })
   }
   if (document.readyState === "complete") register()
   else window.addEventListener("load", register, { once: true })
+}
+
+let updateReady = false
+
+/** Marks the page as out of date when a new deploy takes over, so the next page change loads it. */
+export function watchForUpdates(registration: ServiceWorkerRegistration) {
+  const container = navigator.serviceWorker
+  let controlled = container.controller !== null
+  container.addEventListener("controllerchange", () => {
+    // The first install takes control of a page that already runs the latest build
+    if (controlled) updateReady = true
+    controlled = true
+  })
+  // A home screen app is resumed, not opened again, so the browser does not check for a new deploy by itself
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") registration.update().catch(() => {})
+  })
+}
+
+/** Reloads between two pages, never in the middle of one (a recipe being cooked, a search being typed). */
+export function reloadIfUpdated() {
+  if (updateReady) window.location.reload()
+}
+
+/** Loads a new deploy when the user goes to another page. */
+export function useReloadOnUpdate() {
+  const { pathname } = useLocation()
+  useEffect(() => reloadIfUpdated(), [pathname])
 }
 
 function saveData() {

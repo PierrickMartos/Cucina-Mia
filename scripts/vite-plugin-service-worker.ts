@@ -1,6 +1,6 @@
 import path from "path"
 import { createHash } from "crypto"
-import { existsSync, readFileSync } from "fs"
+import { existsSync, readdirSync, readFileSync } from "fs"
 import type { Plugin } from "vite"
 
 // Public files the app needs before any recipe is opened. Recipe data and photos are cached
@@ -20,6 +20,20 @@ const PUBLIC_PRECACHE = [
 // offline the search falls back to lexical results, so it is left out of the precache.
 const MAX_PRECACHED_FILE_BYTES = 1024 * 1024
 const SKIPPED_FILES = [/\.html$/, /\.wasm$/, /\.map$/, /semantic\.worker/]
+
+// Recipe sources are removed from the build (see vite.config.ts)
+const MEDIA_DIRS = ["images", "sounds"]
+const isSource = (file: string) => path.basename(file).startsWith("source")
+
+function filesIn(root: string, dir: string): string[] {
+  if (!existsSync(path.join(root, dir))) return []
+  return readdirSync(path.join(root, dir), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+    .sort()
+}
+
+const contentHash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8)
 
 /** Emits `sw.js` with the build's file list, so the app shell works offline from the first visit. */
 export function serviceWorker(): Plugin {
@@ -45,16 +59,18 @@ export function serviceWorker(): Plugin {
       const precache = [...PUBLIC_PRECACHE.filter((p) => p === "" || existsSync(path.join(publicDir, p))), ...built]
 
       const template = readFileSync(path.resolve(__dirname, "service-worker.js"), "utf8")
-      // A new version whenever the bundle, the recipe index or the worker itself changes
-      const hash = createHash("sha256").update(template).update(precache.join("\n"))
-      const index = path.join(publicDir, "data/recipes/index.json")
-      if (existsSync(index)) hash.update(readFileSync(index))
+      const media = Object.fromEntries(
+        MEDIA_DIRS.flatMap((dir) => filesIn(publicDir, dir)).filter((file) => !isSource(file)).map((file) => [file, contentHash(path.join(publicDir, file))])
+      )
+      // A new version whenever the bundle, a recipe, a photo or the worker itself changes: open pages then reload
+      const hash = createHash("sha256").update(template).update(precache.join("\n")).update(JSON.stringify(media))
+      for (const file of filesIn(publicDir, "data/recipes")) hash.update(readFileSync(path.join(publicDir, file)))
       const version = hash.digest("hex").slice(0, 12)
 
       this.emitFile({
         type: "asset",
         fileName: "sw.js",
-        source: `self.__BUILD__ = ${JSON.stringify({ version, base, precache })};\n${template}`,
+        source: `self.__BUILD__ = ${JSON.stringify({ version, base, precache, media })};\n${template}`,
       })
     },
   }

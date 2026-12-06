@@ -1,16 +1,18 @@
 /* Cucina Mia service worker: keeps the app usable offline (kitchen wifi, airplane mode).
  *
  * Built by scripts/vite-plugin-service-worker.ts, which prepends `self.__BUILD__`:
- * { version, base, precache } (precache: paths relative to base).
+ * { version, base, precache, media } (paths relative to base, media: path → content hash).
  *
  * - App shell (index.html, JS, CSS, icons, recipe index) is precached at install.
  * - Pages and recipe data: network first, cached copy when offline or the network is too slow.
- * - Images and sounds: cached copy first, refreshed in the background.
+ * - Images and sounds: cached per content hash, so a photo replaced under the same name is downloaded again.
+ * - GitHub Pages lets browsers keep any file for 10 minutes. Requests to the site skip that HTTP cache,
+ *   else a fresh deploy stays invisible, and an old index.html asks for scripts the deploy deleted.
  * - Timer notifications are shown from here (Android only shows notifications from a worker).
  */
 /* global self, caches, clients */
 
-const { version, base, precache } = self.__BUILD__
+const { version, base, precache, media } = self.__BUILD__
 
 const PREFIX = "cucina-mia-"
 const SHELL_CACHE = `${PREFIX}shell-${version}`
@@ -35,8 +37,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
+      // A page opened before this deploy still runs the previous build and loads its pages lazily:
+      // keep the previous shell (the last one created) until the page reloads
       .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith(`${PREFIX}shell-`) && key !== SHELL_CACHE).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith(`${PREFIX}shell-`) && key !== SHELL_CACHE).slice(0, -1).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   )
@@ -66,7 +70,7 @@ self.addEventListener("fetch", (event) => {
   } else if (path.startsWith(`${base}data/`)) {
     event.respondWith(networkFirst(request, DATA_CACHE))
   } else if (path.startsWith(`${base}images/`) || path.startsWith(`${base}sounds/`)) {
-    event.respondWith(staleWhileRevalidate(request, MEDIA_CACHE, MAX_MEDIA_ENTRIES))
+    event.respondWith(mediaFile(request, path.slice(base.length)))
   } else {
     event.respondWith(staleWhileRevalidate(request, SHELL_CACHE))
   }
@@ -96,8 +100,12 @@ async function put(cacheName, request, response, maxEntries) {
   }
 }
 
+function fromServer(request) {
+  return fetch(request, { cache: "no-cache" })
+}
+
 async function networkFirst(request, cacheName) {
-  const network = fetch(request).then((response) => {
+  const network = fromServer(request).then((response) => {
     if (response.ok) void put(cacheName, request, response.clone())
     return response
   })
@@ -115,14 +123,38 @@ async function networkFirst(request, cacheName) {
 async function cacheFirst(request, cacheName) {
   const cached = await caches.match(request)
   if (cached) return cached
-  const response = await fetch(request)
+  const response = await fromServer(request)
   if (response.ok) void put(cacheName, request, response.clone())
   return response
 }
 
+/** The cache key holds the file's content hash: a replaced photo gets a new key, so the old copy is never served online. */
+async function mediaFile(request, path) {
+  const hash = media[path]
+  if (!hash) return staleWhileRevalidate(request, MEDIA_CACHE, MAX_MEDIA_ENTRIES)
+  const url = new URL(request.url)
+  const key = `${url.origin}${url.pathname}?v=${hash}`
+  const cache = await caches.open(MEDIA_CACHE)
+  const cached = await cache.match(key)
+  if (cached) return cached
+  try {
+    const response = await fromServer(request)
+    if (response.ok) {
+      const copy = response.clone()
+      void cache.delete(key, { ignoreSearch: true }).then(() => put(MEDIA_CACHE, key, copy, MAX_MEDIA_ENTRIES))
+    }
+    return response
+  } catch (error) {
+    // Offline: the previous version of the photo is better than none
+    const previous = await cache.match(key, { ignoreSearch: true })
+    if (previous) return previous
+    throw error
+  }
+}
+
 async function staleWhileRevalidate(request, cacheName, maxEntries) {
   const cached = await caches.match(request)
-  const network = fetch(request).then((response) => {
+  const network = fromServer(request).then((response) => {
     if (cacheable(response)) void put(cacheName, request, response.clone(), maxEntries)
     return response
   })

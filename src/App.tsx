@@ -7,7 +7,7 @@ import { RecipePage } from "./pages/RecipePage"
 import { runWhenIdle } from "./lib/utils"
 import { useShareableAddress } from "./lib/shareableAddress"
 import { useScrollRestoration } from "./lib/scrollRestoration"
-import { useOfflineFavorites } from "./lib/serviceWorker"
+import { useOfflineFavorites, useReloadOnUpdate } from "./lib/serviceWorker"
 
 // Secondary pages are split out of the main bundle so the first page renders sooner.
 const loadRecipesPage = () => import("./pages/RecipesPage")
@@ -37,6 +37,7 @@ export default function App() {
   useShareableAddress()
   useScrollRestoration()
   useOfflineFavorites()
+  useReloadOnUpdate()
   return (
     <>
       <Routes>
