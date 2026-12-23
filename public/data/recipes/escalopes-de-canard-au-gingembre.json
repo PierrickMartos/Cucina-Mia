@@ -6,8 +6,9 @@
     "cover": "images/recipes/escalopes-de-canard-au-gingembre/cover.webp",
     "web": "images/recipes/escalopes-de-canard-au-gingembre/web.webp"
   },
-  "prepTime": 140,
+  "prepTime": 20,
   "cookTime": 25,
+  "restTime": 120,
   "servings": 8,
   "difficulty": "Medio",
   "category": "Secondi",

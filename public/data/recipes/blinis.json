@@ -10,8 +10,9 @@
     "author": "photosforyou",
     "url": "https://pixabay.com/users/photosforyou-124319/"
   },
-  "prepTime": 180,
+  "prepTime": 30,
   "cookTime": 30,
+  "restTime": 150,
   "servings": 8,
   "difficulty": "Medio",
   "category": "Antipasti",

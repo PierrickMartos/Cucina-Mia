@@ -14,6 +14,7 @@
   },
   "prepTime": 10,
   "cookTime": 45,
+  "restTime": 120,
   "servings": 4,
   "difficulty": "Facile",
   "category": "Risotto",

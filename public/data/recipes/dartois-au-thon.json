@@ -6,8 +6,9 @@
     "cover": "images/recipes/dartois-au-thon/cover.webp",
     "web": "images/recipes/dartois-au-thon/web.webp"
   },
-  "prepTime": 75,
+  "prepTime": 45,
   "cookTime": 45,
+  "restTime": 30,
   "servings": 10,
   "difficulty": "Medio",
   "category": "Antipasti",

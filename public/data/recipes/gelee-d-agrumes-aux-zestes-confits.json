@@ -6,8 +6,9 @@
     "cover": "images/recipes/gelee-d-agrumes-aux-zestes-confits/cover.webp",
     "web": "images/recipes/gelee-d-agrumes-aux-zestes-confits/web.webp"
   },
-  "prepTime": 90,
+  "prepTime": 30,
   "cookTime": 115,
+  "restTime": 60,
   "servings": 12,
   "difficulty": "Medio",
   "category": "Conserve",

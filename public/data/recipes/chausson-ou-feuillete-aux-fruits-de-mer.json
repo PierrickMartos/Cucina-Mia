@@ -6,8 +6,9 @@
     "cover": "images/recipes/chausson-ou-feuillete-aux-fruits-de-mer/cover.webp",
     "web": "images/recipes/chausson-ou-feuillete-aux-fruits-de-mer/web.webp"
   },
-  "prepTime": 90,
+  "prepTime": 60,
   "cookTime": 60,
+  "restTime": 30,
   "servings": 10,
   "difficulty": "Difficile",
   "category": "Secondi",

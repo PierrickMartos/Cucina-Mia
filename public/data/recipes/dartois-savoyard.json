@@ -8,6 +8,7 @@
   },
   "prepTime": 60,
   "cookTime": 40,
+  "restTime": 30,
   "servings": 10,
   "difficulty": "Medio",
   "category": "Antipasti",

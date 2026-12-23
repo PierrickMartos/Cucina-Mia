@@ -10,8 +10,9 @@
     "author": "David Foodphototasty",
     "url": "https://unsplash.com/@phototastyfood"
   },
-  "prepTime": 75,
+  "prepTime": 45,
   "cookTime": 60,
+  "restTime": 30,
   "servings": 10,
   "difficulty": "Medio",
   "category": "Secondi",

@@ -10,8 +10,9 @@
     "author": "Mahmoud Fawzy",
     "url": "https://unsplash.com/@mahmoud_fawzy100"
   },
-  "prepTime": 75,
+  "prepTime": 45,
   "cookTime": 50,
+  "restTime": 30,
   "servings": 10,
   "difficulty": "Medio",
   "category": "Secondi",
