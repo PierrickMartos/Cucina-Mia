@@ -1,0 +1,33 @@
+name: Install dependencies
+description: Node and node_modules, restored in a few seconds when package-lock.json did not change
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
+    - name: Restore node_modules
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json', '.npmrc') }}
+
+    - name: Install
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      # onnxruntime-node ships 240 MB of binaries for the other systems: they would slow down every restore
+      run: |
+        npm ci
+        cd node_modules/onnxruntime-node/bin
+        find . -mindepth 2 -maxdepth 2 -type d ! -name linux -exec rm -rf {} +
+
+    # Saved before any other step can change node_modules: the deploy uses this copy
+    - name: Save node_modules
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: node_modules
+        key: ${{ steps.cache.outputs.cache-primary-key }}

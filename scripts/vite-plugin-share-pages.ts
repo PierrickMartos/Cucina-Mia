@@ -1,17 +1,15 @@
 import path from "path"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs"
-import sharp from "sharp"
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "fs"
 import type { Plugin } from "vite"
 import {
   SHARE_IMAGE_FILE,
-  SHARE_IMAGE_HEIGHT,
-  SHARE_IMAGE_WIDTH,
   SITE_DESCRIPTION,
   SITE_NAME,
   renderMetaTags,
   renderSharePage,
   sharePath,
 } from "./share-page.ts"
+import { makeShareImages } from "./share-images.ts"
 import { DEFAULT_LANGUAGE, LANGUAGES } from "../src/i18n/languages.ts"
 
 interface IndexRecipe {
@@ -25,20 +23,11 @@ interface IndexRecipe {
 // Cover used for the home page preview
 const HOME_IMAGE = "images/categories/pasta.webp"
 
+const CACHE_DIR = ".cache/share-images"
+
 // Link previews need absolute URLs. GitHub Pages serves the repo at
 // https://{owner}.github.io/{repo}/, override with VITE_SITE_ORIGIN elsewhere.
 const DEFAULT_ORIGIN = "https://pierrickmartos.github.io"
-
-async function writeShareImage(source: string, target: string) {
-  // Illustrations are 800x600 SVGs: rasterise them at a density that covers 1200px wide
-  const input = source.endsWith(".svg") ? sharp(source, { density: 180 }) : sharp(source)
-  await input
-    .resize(SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT, { fit: "cover", position: "attention" })
-    .flatten({ background: "#FAF9F6" })
-    // Kept well under WhatsApp's ~300 KB limit for large previews
-    .jpeg({ quality: 78, mozjpeg: true })
-    .toFile(target)
-}
 
 /**
  * Builds `r/{slug}/og.jpg` and one `index.html` per language (`r/{slug}/`,
@@ -49,6 +38,7 @@ export function sharePages(): Plugin {
   let base = "/"
   let outDir = "dist"
   let publicDir = "public"
+  let cacheDir = CACHE_DIR
   const origin = (process.env.VITE_SITE_ORIGIN || DEFAULT_ORIGIN).replace(/\/+$/, "")
   const absolute = (p: string) => `${origin}${base}${p}`
 
@@ -58,6 +48,7 @@ export function sharePages(): Plugin {
       base = config.base
       outDir = path.resolve(config.root, config.build.outDir)
       publicDir = config.publicDir
+      cacheDir = path.resolve(config.root, CACHE_DIR)
     },
     // Dev server: no generated pages, send share links straight to the recipe
     configureServer(server) {
@@ -91,13 +82,15 @@ export function sharePages(): Plugin {
       if (!existsSync(indexFile)) return
       const recipes = JSON.parse(readFileSync(indexFile, "utf8")) as IndexRecipe[]
 
-      await writeShareImage(path.join(publicDir, HOME_IMAGE), path.join(outDir, SHARE_IMAGE_FILE))
+      const photoOf = (recipe: IndexRecipe) => path.join(publicDir, recipe.images.web || recipe.images.cover)
+      const homePhoto = path.join(publicDir, HOME_IMAGE)
+      const { files } = await makeShareImages([homePhoto, ...recipes.map(photoOf)], cacheDir)
+      copyFileSync(files.get(homePhoto)!, path.join(outDir, SHARE_IMAGE_FILE))
 
-      await Promise.all(recipes.map(async recipe => {
+      for (const recipe of recipes) {
         const dir = path.join(outDir, sharePath(recipe.slug))
         mkdirSync(dir, { recursive: true })
-        const image = recipe.images.web || recipe.images.cover
-        await writeShareImage(path.join(publicDir, image), path.join(dir, SHARE_IMAGE_FILE))
+        copyFileSync(files.get(photoOf(recipe))!, path.join(dir, SHARE_IMAGE_FILE))
 
         // Every language gets a page, even without a translation (the share button can
         // hand out any of them): the French text is used then
@@ -119,7 +112,7 @@ export function sharePages(): Plugin {
             alternates,
           }))
         }
-      }))
+      }
     },
   }
 }
