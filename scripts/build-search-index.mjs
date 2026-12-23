@@ -3,19 +3,22 @@
 // language in public/data/recipes-index/ (index.json without the other languages' texts).
 //
 //   node scripts/build-search-index.mjs               -> documents.json (lexical extras: ingredients) + light indexes
-//   node scripts/build-search-index.mjs --embeddings  -> documents.json + embeddings.json (semantic vectors)
+//   node scripts/build-search-index.mjs --embeddings  -> embeddings.json (semantic vectors)
 //
 // All files are generated (git-ignored). All but embeddings.json are rebuilt before every dev/build.
 // embeddings.json needs to download the embedding model from Hugging Face, so it is built in CI
-// before deploying. The app degrades gracefully to lexical-only search when it is missing.
+// while the site builds. Only the recipes that changed are embedded (see embeddings-cache.mjs).
+// The app degrades gracefully to lexical-only search when it is missing.
 
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { embedWithCache } from "./embeddings-cache.mjs"
 
 // Keep in sync with src/lib/search/semantic.ts (the browser embeds queries with the same model).
 const MODEL_ID = "Xenova/multilingual-e5-small"
 const MODEL_DTYPE = "q8"
+const EMBEDDING_DIM = 384
 const BASE_LANG = "fr"
 const LANGS = ["fr", "en", "it"]
 
@@ -23,6 +26,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const recipesDir = path.join(root, "public/data/recipes")
 const outDir = path.join(root, "public/data/search")
 const lightIndexDir = path.join(root, "public/data/recipes-index")
+// One file per model: the vectors of two models cannot be compared
+const embeddingsCacheFile = path.join(root, ".cache/embeddings", `${path.basename(MODEL_ID)}-${MODEL_DTYPE}.json`)
 const localesDir = path.join(root, "src/i18n/locales")
 
 function cleanIngredient(item) {
@@ -102,37 +107,38 @@ function quantize(vector) {
   return { s: Number(scale.toPrecision(6)), v: Buffer.from(bytes.buffer).toString("base64") }
 }
 
-async function buildEmbeddings(recipes) {
+async function loadModel() {
   const { pipeline, env } = await import("@huggingface/transformers")
   env.cacheDir = path.join(root, ".cache/transformers")
   const extractor = await pipeline("feature-extraction", MODEL_ID, { dtype: MODEL_DTYPE })
-  const categoryLabels = await loadCategoryLabels()
+  return async (texts) => (await extractor(texts, { pooling: "mean", normalize: true })).tolist().map(quantize)
+}
 
-  const vectors = {}
-  let dim = 0
-  for (const recipe of recipes) {
-    const texts = LANGS.map((lang) => passageText(recipe, lang, categoryLabels))
-    const output = await extractor(texts, { pooling: "mean", normalize: true })
-    const rows = output.tolist()
-    dim = rows[0].length
-    vectors[recipe.slug] = rows.map(quantize)
-  }
-  return { model: MODEL_ID, dtype: MODEL_DTYPE, dim, vectors }
+async function buildEmbeddings(recipes) {
+  const categoryLabels = await loadCategoryLabels()
+  const texts = Object.fromEntries(recipes.map((recipe) => [recipe.slug, LANGS.map((lang) => passageText(recipe, lang, categoryLabels))]))
+
+  const cached = await readFile(embeddingsCacheFile, "utf8").then(JSON.parse, () => ({}))
+  const { vectors, cache } = await embedWithCache(texts, cached, loadModel)
+  await mkdir(path.dirname(embeddingsCacheFile), { recursive: true })
+  await writeFile(embeddingsCacheFile, JSON.stringify(cache))
+
+  const reused = Object.keys(cache).filter((key) => key in cached).length
+  console.log(`search: embeddings.json (${recipes.length} recipes × ${LANGS.length} langs, ${reused} reused)`)
+  return { model: MODEL_ID, dtype: MODEL_DTYPE, dim: EMBEDDING_DIM, vectors }
 }
 
 async function main() {
   const recipes = await loadRecipes()
   await mkdir(outDir, { recursive: true })
 
+  if (process.argv.includes("--embeddings")) {
+    await writeFile(path.join(outDir, "embeddings.json"), JSON.stringify(await buildEmbeddings(recipes)))
+    return
+  }
   await writeFile(path.join(outDir, "documents.json"), JSON.stringify(buildDocuments(recipes)))
   console.log(`search: documents.json (${recipes.length} recipes)`)
   await writeLightIndexes()
-
-  if (process.argv.includes("--embeddings")) {
-    const embeddings = await buildEmbeddings(recipes)
-    await writeFile(path.join(outDir, "embeddings.json"), JSON.stringify(embeddings))
-    console.log(`search: embeddings.json (${recipes.length} recipes × ${LANGS.length} langs, dim ${embeddings.dim})`)
-  }
 }
 
 main().catch((error) => {

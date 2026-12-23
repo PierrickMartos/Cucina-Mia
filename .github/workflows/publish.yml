@@ -1,0 +1,148 @@
+name: Publish
+
+# Builds the site and publishes it, for production (deploy.yml) and for the previews (pr-preview.yml).
+#
+# GitHub Pages replaces the whole site each time. The part that this build does not replace comes from the
+# archive of the previous publication, the "github-pages" artifact (see scripts/compose-site.sh).
+
+on:
+  workflow_call:
+    inputs:
+      preview_pr:
+        description: Number of the pull request to preview. Empty for production.
+        type: string
+        default: ""
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Each publication starts from the previous one, so they run one at a time. Without `queue: max`,
+    # GitHub cancels a waiting deploy when another one arrives.
+    concurrency:
+      group: pages
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIEW_PR: ${{ inputs.preview_pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The recipe sources (scans, PDF) are a third of the files, and the site does not use them
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/images/recipes/*/source*
+
+      - name: Describe the site
+        id: site
+        run: |
+          base="/${GITHUB_REPOSITORY#*/}/${PREVIEW_PR:+pr-preview/pr-$PREVIEW_PR/}"
+          {
+            echo "base=$base"
+            echo "url=https://${GITHUB_REPOSITORY_OWNER,,}.github.io$base"
+            echo "photos=$(git rev-parse HEAD:public/images HEAD:scripts | sha1sum | cut -c1-40)"
+            echo "content=$(git rev-parse HEAD:public/images HEAD:scripts HEAD:public/data/recipes HEAD:src/i18n | sha1sum | cut -c1-40)"
+          } >> "$GITHUB_OUTPUT"
+
+      - parallel:
+          - name: Install
+            uses: ./.github/actions/install
+
+          # The three caches below work per photo or per recipe: an older one still saves most of the work
+          - name: Cache AVIF photos
+            uses: actions/cache@v4
+            with:
+              path: .cache/avif
+              key: avif-${{ steps.site.outputs.photos }}
+              restore-keys: avif-
+
+          - name: Cache link preview images and embeddings
+            id: generated
+            uses: actions/cache@v4
+            with:
+              path: |
+                .cache/share-images
+                .cache/embeddings
+              key: generated-${{ steps.site.outputs.content }}
+              restore-keys: generated-
+
+          - name: Get the previous publication
+            env:
+              REPOSITORY_ID: ${{ github.repository_id }}
+            run: |
+              open=$(gh pr list --state open --limit 100 --json number --jq 'map(.number) | join(" ")')
+              echo "OPEN_PRS=$open" >> "$GITHUB_ENV"
+              # Production replaces everything but the previews of open pull requests
+              if [ -z "$PREVIEW_PR$open" ]; then exit; fi
+              # A fork can run a workflow here and name its artifact as it likes: only the ones of this repository count
+              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq "
+                [.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $REPOSITORY_ID)]
+                | sort_by(.created_at) | last | .id // empty")
+              if [ -z "$id" ]; then exit; fi
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
+              unzip -p "$RUNNER_TEMP/previous.zip" artifact.tar > "$RUNNER_TEMP/previous.tar"
+              echo "PREVIOUS_SITE=$RUNNER_TEMP/previous.tar" >> "$GITHUB_ENV"
+
+      # Only a new or changed recipe needs the model
+      - name: Cache embedding model
+        if: steps.generated.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .cache/transformers
+          key: transformers-multilingual-e5-small-q8
+
+      - name: Build search documents
+        run: node scripts/build-search-index.mjs
+
+      - parallel:
+          - name: Check types
+            run: node_modules/.bin/tsc -b
+
+          - name: Build
+            run: node_modules/.bin/vite build
+            env:
+              VITE_BASE_PATH: ${{ steps.site.outputs.base }}
+
+          # Without embeddings the search still works, on words only
+          - name: Build semantic search embeddings
+            run: npm run build:embeddings
+            continue-on-error: true
+
+      - name: Compose the site
+        run: |
+          if [ -f public/data/search/embeddings.json ]; then cp public/data/search/embeddings.json dist/data/search/; fi
+          bash scripts/compose-site.sh dist "$RUNNER_TEMP/artifact.tar"
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          # Photos do not compress
+          compression-level: 0
+          retention-days: 90
+          overwrite: true
+
+      - name: Publish on GitHub Pages
+        uses: actions/deploy-pages@v5
+        with:
+          reporting_interval: 1000
+
+      - name: Comment preview URL on PR
+        if: inputs.preview_pr != ''
+        env:
+          PREVIEW_URL: ${{ steps.site.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- pr-preview -->'
+          body=$(printf '%s\n🍝 **Preview deployed!**\n\n%s\n\nCommit: %s' "$marker" "$PREVIEW_URL" "${SHA:0:7}")
+          # One comment per pull request, updated on every deploy
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" --jq ".[] | select(.user.type == \"Bot\" and (.body | contains(\"$marker\"))) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PREVIEW_PR/comments" -f body="$body" > /dev/null
+          fi
