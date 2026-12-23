@@ -56,6 +56,9 @@
     "back": "Retour",
     "prep": "Préparation",
     "cook": "Cuisson",
+    "rest": "Repos",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
     "servings": "portions",
     "servingsLabel": "Nombre de portions",
     "scaledNote": "Quantités ajustées (recette prévue pour {{base}}). Les étapes gardent les quantités d'origine.",
@@ -129,6 +132,7 @@
   "origins": {
     "pierrick": "Recette de Pierrick",
     "amelie": "Recette d'Amélie",
+    "amelie-mom": "Maman d'Amélie",
     "pierrick-grandma": "Mamie de Pierrick",
     "amelie-grandpa": "Papi d'Amélie",
     "amelie-grandma": "Mémé d'Amélie"

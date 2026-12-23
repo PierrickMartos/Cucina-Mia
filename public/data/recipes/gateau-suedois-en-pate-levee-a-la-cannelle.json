@@ -10,8 +10,9 @@
     "author": "summerstock",
     "url": "https://pixabay.com/users/summerstock-79075/"
   },
-  "prepTime": 120,
+  "prepTime": 30,
   "cookTime": 10,
+  "restTime": 90,
   "servings": 10,
   "difficulty": "Medio",
   "category": "Dolci",

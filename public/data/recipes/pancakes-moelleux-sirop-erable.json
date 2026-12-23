@@ -12,6 +12,7 @@
   },
   "prepTime": 5,
   "cookTime": 10,
+  "restTime": 15,
   "servings": 4,
   "difficulty": "Facile",
   "category": "Breakfast",

@@ -12,6 +12,7 @@
   },
   "prepTime": 5,
   "cookTime": 0,
+  "restTime": 60,
   "servings": 4,
   "difficulty": "Facile",
   "category": "Antipasti",

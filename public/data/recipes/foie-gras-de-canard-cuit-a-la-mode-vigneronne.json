@@ -1,7 +1,7 @@
 {
   "slug": "foie-gras-de-canard-cuit-a-la-mode-vigneronne",
   "title": "Foie gras de canard cuit à la mode vigneronne",
-  "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin blanc, pressé puis servi en fines tranches avec des noix confites.",
+  "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin rouge, pressé puis servi en fines tranches avec des noix confites.",
   "images": {
     "cover": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/cover.webp",
     "web": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/web.webp"
@@ -12,10 +12,11 @@
   },
   "prepTime": 30,
   "cookTime": 30,
+  "restTime": 2160,
   "servings": 4,
   "difficulty": "Medio",
   "category": "Antipasti",
-  "origin": "amelie-grandpa",
+  "origin": "amelie-mom",
   "tags": [
     "foie-gras",
     "canard",
@@ -42,7 +43,8 @@
     {
       "group": "Marinade",
       "items": [
-        "½ bouteille de vin blanc, de préférence Bordeaux",
+        "½ bouteille de vin rouge",
+        "6 g de sucre semoule",
         "½ feuille de laurier",
         "2 gousses d'ail écrasées",
         "10 g de gros sel de Guérande",
@@ -77,16 +79,17 @@
       "text": "Répartir sur chaque escalope un peu de sel de Guérande et du poivre concassé. Agrémenter avec les noix fraîches confites."
     },
     {
-      "text": "Servir avec du pain légèrement grillé."
+      "text": "Servir avec du pain grillé."
     }
   ],
   "tips": [
-    "Laisser reposer le foie gras au moins 24 heures avant de le consommer."
+    "Laisser reposer le foie gras au moins 24 heures avant de le consommer.",
+    "Vin conseillé : Médoc rouge."
   ],
-  "source": "Les recettes de Maurice Houdré, tome 2, Volailles, lapins, foie gras",
+  "source": "Maman d'Amélie",
   "originalSource": {
-    "type": "text",
-    "data": "Foie gras de canard cuit à la mode vigneronne\n\nIngrédients : pour 4 personnes\n\n. 1 foie gras cru de canard de 400 g\n. 1 cl d’Armagnac\n. sel, poivre\n. 2 noix fraîches confites\n. pain de campagne\nMarinade : 1 nuit\n. ½ bouteille de vin blanc de préférence Bordeaux\n. ½ feuille de laurier\n. 2 gousses d’ail écrasé\n. 10 g de gros sel de Guérande\n. 3 g de poivre concassé\nPréparation : 30 minutes\t\t\t\t\tCuisson : 30 minutes\n\nPréparation : la veille\n\nDénerver le foie gras et l’aplatir sur une épaisseur d’environ 3 cm.\n\nSaler, poivrer puis mettre le foie dans un récipient de grandeur appropriée.\nL’arroser à l’Armagnac, le couvrir avec un film plastique et le mettre une nuit au frais.\n\nLe lendemain :\nMélanger tous les ingrédients de la marinade et faire cuire, à feu doux, pendant 30 minutes.\nVerser ensuite cette marinade bouillante sur le foie gras.\nLaisser ainsi jusqu’à refroidissement total.\nMettre au frais, sous presse, à l’aide d’un poids de 1 kg.\nPour le servir, escaloper le foie gras en fines tranches et les déposer sur les assiettes.\nRépartir sur chaque escalope un peu de sel de Guérande et du poivre concassé.\nAgrémenter avec les noix fraîches confites.\nServir avec du pain légèrement grillé.\n\nConseil :\nLaisser reposer le foie gras au moins 24 heures avant de le consommer.\n"
+    "type": "image",
+    "data": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/source.jpg"
   },
   "related": [
     "terrine-de-canard",
@@ -97,7 +100,7 @@
   "translations": {
     "en": {
       "title": "Winemaker-style cooked duck foie gras",
-      "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling white wine marinade over it, pressed, then served in thin slices with candied walnuts.",
+      "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling red wine marinade over it, pressed, then served in thin slices with candied walnuts.",
       "tags": [
         "foie-gras",
         "duck",
@@ -124,7 +127,8 @@
         {
           "group": "Marinade",
           "items": [
-            "½ bottle of white wine, preferably Bordeaux",
+            "½ bottle of red wine",
+            "6 g of caster sugar",
             "½ bay leaf",
             "2 crushed garlic cloves",
             "10 g of Guérande coarse salt",
@@ -158,16 +162,17 @@
           "text": "Sprinkle each slice with a little Guérande salt and crushed pepper. Garnish with the candied fresh walnuts."
         },
         {
-          "text": "Serve with lightly toasted bread."
+          "text": "Serve with toasted bread."
         }
       ],
       "tips": [
-        "Let the foie gras rest for at least 24 hours before eating it."
+        "Let the foie gras rest for at least 24 hours before eating it.",
+        "Suggested wine: red Médoc."
       ]
     },
     "it": {
       "title": "Foie gras d'anatra cotto alla vignaiola",
-      "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino bianco, pressato e poi servito a fette sottili con noci candite.",
+      "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino rosso, pressato e poi servito a fette sottili con noci candite.",
       "tags": [
         "foie-gras",
         "anatra",
@@ -194,7 +199,8 @@
         {
           "group": "Marinata",
           "items": [
-            "½ bottiglia di vino bianco, preferibilmente Bordeaux",
+            "½ bottiglia di vino rosso",
+            "6 g di zucchero semolato",
             "½ foglia di alloro",
             "2 spicchi d'aglio schiacciati",
             "10 g di sale grosso di Guérande",
@@ -228,11 +234,12 @@
           "text": "Distribuire su ogni fetta un po' di sale di Guérande e pepe pestato. Guarnire con le noci fresche candite."
         },
         {
-          "text": "Servire con pane leggermente tostato."
+          "text": "Servire con pane tostato."
         }
       ],
       "tips": [
-        "Lasciare riposare il foie gras almeno 24 ore prima di consumarlo."
+        "Lasciare riposare il foie gras almeno 24 ore prima di consumarlo.",
+        "Vino consigliato: Médoc rosso."
       ]
     }
   }

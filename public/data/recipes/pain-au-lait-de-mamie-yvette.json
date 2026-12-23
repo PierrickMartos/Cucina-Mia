@@ -15,6 +15,7 @@
   "origin": "pierrick-grandma",
   "prepTime": 30,
   "cookTime": 20,
+  "restTime": 75,
   "servings": 12,
   "difficulty": "Facile",
   "category": "Pane",

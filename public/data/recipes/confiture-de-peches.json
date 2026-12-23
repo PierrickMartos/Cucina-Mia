@@ -12,6 +12,7 @@
   },
   "prepTime": 40,
   "cookTime": 65,
+  "restTime": 720,
   "servings": 13,
   "difficulty": "Facile",
   "category": "Conserve",

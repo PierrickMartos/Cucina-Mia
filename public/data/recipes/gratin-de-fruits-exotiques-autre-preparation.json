@@ -6,8 +6,9 @@
     "cover": "images/recipes/gratin-de-fruits-exotiques-autre-preparation/cover.webp",
     "web": "images/recipes/gratin-de-fruits-exotiques-autre-preparation/web.webp"
   },
-  "prepTime": 90,
+  "prepTime": 30,
   "cookTime": 25,
+  "restTime": 60,
   "servings": 8,
   "difficulty": "Medio",
   "category": "Dolci",

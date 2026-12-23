@@ -9,8 +9,9 @@
   "imageCredit": {
     "author": "Ateliers Relief"
   },
-  "prepTime": 90,
+  "prepTime": 30,
   "cookTime": 20,
+  "restTime": 60,
   "servings": 6,
   "difficulty": "Medio",
   "category": "Pane",

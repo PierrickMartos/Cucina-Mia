@@ -25,7 +25,7 @@ export interface RecipeImages {
   web: string
 }
 
-export type RecipeOrigin = "none" | "pierrick" | "amelie" | "pierrick-grandma" | "amelie-grandpa" | "amelie-grandma"
+export type RecipeOrigin = "none" | "pierrick" | "amelie" | "amelie-mom" | "pierrick-grandma" | "amelie-grandpa" | "amelie-grandma"
 
 export interface RecipeSummary {
   slug: string
@@ -51,6 +51,8 @@ export interface RecipeOriginalSource {
 }
 
 export interface RecipeDetail extends RecipeSummary {
+  /** Total waiting time in minutes (marinating, chilling, rising…), not counted in prepTime or cookTime. */
+  restTime?: number
   ingredients: { group?: string; items: string[] }[]
   steps: RecipeStep[]
   tips?: string[]

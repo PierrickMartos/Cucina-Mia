@@ -12,6 +12,7 @@
   },
   "prepTime": 25,
   "cookTime": 45,
+  "restTime": 360,
   "servings": 6,
   "difficulty": "Medio",
   "category": "Dolci",

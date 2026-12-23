@@ -10,8 +10,9 @@
     "author": "congerdesign",
     "url": "https://pixabay.com/users/congerdesign-509903/"
   },
-  "prepTime": 330,
+  "prepTime": 30,
   "cookTime": 60,
+  "restTime": 300,
   "servings": 14,
   "difficulty": "Facile",
   "category": "Conserve",

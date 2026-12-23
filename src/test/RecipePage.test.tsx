@@ -80,6 +80,40 @@ describe("RecipePage", () => {
     })
   })
 
+  describe("resting time", () => {
+    beforeEach(async () => {
+      const { clearRecipeCache } = await import("@/lib/recipeData")
+      clearRecipeCache()
+    })
+
+    it("shows the resting time next to the other times", async () => {
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ ...mockRecipe, restTime: 2160 }) }) as Response
+      renderRecipePage("pasta-carbonara")
+      const label = await screen.findByText("Rest")
+      expect(within(label.parentElement!).getByText("36h")).toBeInTheDocument()
+    })
+
+    it("shows a rest of two days or more in days", async () => {
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ ...mockRecipe, restTime: 8640 }) }) as Response
+      renderRecipePage("pasta-carbonara")
+      const label = await screen.findByText("Rest")
+      expect(within(label.parentElement!).getByText("6 days")).toBeInTheDocument()
+    })
+
+    it("shows no resting time when the recipe has none", async () => {
+      renderRecipePage("pasta-carbonara")
+      await screen.findByText("Cook")
+      expect(screen.queryByText("Rest")).not.toBeInTheDocument()
+    })
+
+    it("counts the resting time in the total time given to search engines", async () => {
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ ...mockRecipe, restTime: 2160 }) }) as Response
+      renderRecipePage("pasta-carbonara")
+      await screen.findByText("Rest")
+      expect(JSON.parse(document.getElementById("cucina-mia-recipe-jsonld")!.textContent!).totalTime).toBe("PT2185M")
+    })
+  })
+
   it("shows ingredients tab by default with checkable items", async () => {
     const user = userEvent.setup()
     renderRecipePage("pasta-carbonara")

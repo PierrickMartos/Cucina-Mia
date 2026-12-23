@@ -8,6 +8,7 @@
   },
   "prepTime": 90,
   "cookTime": 5,
+  "restTime": 60,
   "servings": 4,
   "difficulty": "Medio",
   "category": "Pasta",

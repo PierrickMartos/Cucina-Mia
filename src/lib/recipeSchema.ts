@@ -39,7 +39,7 @@ const TranslationSchema = z.object({
   history: z.string().optional(),
 })
 
-const RecipeOriginSchema = z.enum(["none", "pierrick", "amelie", "pierrick-grandma", "amelie-grandpa", "amelie-grandma"])
+const RecipeOriginSchema = z.enum(["none", "pierrick", "amelie", "amelie-mom", "pierrick-grandma", "amelie-grandpa", "amelie-grandma"])
 
 export const RecipeSummarySchema = z.object({
   slug: SlugSchema,
@@ -74,6 +74,7 @@ const RecipeOriginalSourceSchema = z.object({
 })
 
 export const RecipeDetailSchema = RecipeSummarySchema.extend({
+  restTime: z.number().int().positive().optional(),
   ingredients: z.array(IngredientGroupSchema).min(1),
   steps: z.array(BaseStepSchema).min(1),
   tips: z.array(z.string()).optional(),

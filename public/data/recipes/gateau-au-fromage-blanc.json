@@ -10,8 +10,9 @@
     "author": "Pexels",
     "url": "https://pixabay.com/users/pexels-2286921/"
   },
-  "prepTime": 150,
+  "prepTime": 30,
   "cookTime": 55,
+  "restTime": 120,
   "servings": 8,
   "difficulty": "Medio",
   "category": "Dolci",

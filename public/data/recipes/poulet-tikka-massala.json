@@ -14,6 +14,7 @@
   },
   "prepTime": 20,
   "cookTime": 40,
+  "restTime": 30,
   "servings": 6,
   "difficulty": "Facile",
   "category": "Secondi",

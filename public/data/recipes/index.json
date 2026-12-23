@@ -6544,7 +6544,7 @@
       "author": "Mahmoud Fawzy",
       "url": "https://unsplash.com/@mahmoud_fawzy100"
     },
-    "prepTime": 75,
+    "prepTime": 45,
     "cookTime": 50,
     "servings": 10,
     "difficulty": "Medio",
@@ -7251,7 +7251,7 @@
       "author": "David Foodphototasty",
       "url": "https://unsplash.com/@phototastyfood"
     },
-    "prepTime": 75,
+    "prepTime": 45,
     "cookTime": 60,
     "servings": 10,
     "difficulty": "Medio",
@@ -7952,7 +7952,7 @@
       "cover": "images/recipes/tourte-de-pommes-de-terre/cover.webp",
       "web": "images/recipes/tourte-de-pommes-de-terre/web.webp"
     },
-    "prepTime": 90,
+    "prepTime": 30,
     "cookTime": 60,
     "servings": 8,
     "difficulty": "Medio",
@@ -8316,7 +8316,7 @@
       "author": "congerdesign",
       "url": "https://pixabay.com/users/congerdesign-509903/"
     },
-    "prepTime": 330,
+    "prepTime": 30,
     "cookTime": 60,
     "servings": 14,
     "difficulty": "Facile",
@@ -8458,7 +8458,7 @@
       "author": "silviarita",
       "url": "https://pixabay.com/users/silviarita-3142410/"
     },
-    "prepTime": 1460,
+    "prepTime": 20,
     "cookTime": 170,
     "servings": 12,
     "difficulty": "Facile",
@@ -8533,7 +8533,7 @@
       "cover": "images/recipes/gelee-d-agrumes-aux-zestes-confits/cover.webp",
       "web": "images/recipes/gelee-d-agrumes-aux-zestes-confits/web.webp"
     },
-    "prepTime": 90,
+    "prepTime": 30,
     "cookTime": 115,
     "servings": 12,
     "difficulty": "Medio",
@@ -11888,7 +11888,7 @@
       "author": "photosforyou",
       "url": "https://pixabay.com/users/photosforyou-124319/"
     },
-    "prepTime": 180,
+    "prepTime": 30,
     "cookTime": 30,
     "servings": 8,
     "difficulty": "Medio",
@@ -11967,7 +11967,7 @@
       "author": "RitaE",
       "url": "https://pixabay.com/users/ritae-19628/"
     },
-    "prepTime": 75,
+    "prepTime": 15,
     "cookTime": 30,
     "servings": 8,
     "difficulty": "Facile",
@@ -12033,7 +12033,7 @@
       "cover": "images/recipes/crepes-savoyardes-aux-morilles/cover.webp",
       "web": "images/recipes/crepes-savoyardes-aux-morilles/web.webp"
     },
-    "prepTime": 90,
+    "prepTime": 30,
     "cookTime": 45,
     "servings": 10,
     "difficulty": "Medio",
@@ -12099,7 +12099,7 @@
       "cover": "images/recipes/dartois-au-thon/cover.webp",
       "web": "images/recipes/dartois-au-thon/web.webp"
     },
-    "prepTime": 75,
+    "prepTime": 45,
     "cookTime": 45,
     "servings": 10,
     "difficulty": "Medio",
@@ -13278,7 +13278,7 @@
       "cover": "images/recipes/chausson-ou-feuillete-aux-fruits-de-mer/cover.webp",
       "web": "images/recipes/chausson-ou-feuillete-aux-fruits-de-mer/web.webp"
     },
-    "prepTime": 90,
+    "prepTime": 60,
     "cookTime": 60,
     "servings": 10,
     "difficulty": "Difficile",
@@ -15145,7 +15145,7 @@
       "cover": "images/recipes/escalopes-de-canard-au-gingembre/cover.webp",
       "web": "images/recipes/escalopes-de-canard-au-gingembre/web.webp"
     },
-    "prepTime": 140,
+    "prepTime": 20,
     "cookTime": 25,
     "servings": 8,
     "difficulty": "Medio",
@@ -15491,7 +15491,7 @@
   {
     "slug": "foie-gras-de-canard-cuit-a-la-mode-vigneronne",
     "title": "Foie gras de canard cuit à la mode vigneronne",
-    "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin blanc, pressé puis servi en fines tranches avec des noix confites.",
+    "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin rouge, pressé puis servi en fines tranches avec des noix confites.",
     "images": {
       "cover": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/cover.webp",
       "web": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/web.webp"
@@ -15518,11 +15518,11 @@
       "nostalgique",
       "recette-de-famille"
     ],
-    "origin": "amelie-grandpa",
+    "origin": "amelie-mom",
     "translations": {
       "en": {
         "title": "Winemaker-style cooked duck foie gras",
-        "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling white wine marinade over it, pressed, then served in thin slices with candied walnuts.",
+        "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling red wine marinade over it, pressed, then served in thin slices with candied walnuts.",
         "tags": [
           "foie-gras",
           "duck",
@@ -15539,7 +15539,7 @@
       },
       "it": {
         "title": "Foie gras d'anatra cotto alla vignaiola",
-        "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino bianco, pressato e poi servito a fette sottili con noci candite.",
+        "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino rosso, pressato e poi servito a fette sottili con noci candite.",
         "tags": [
           "foie-gras",
           "anatra",
@@ -15556,7 +15556,7 @@
       }
     },
     "stepCount": 9,
-    "ingredientCount": 10
+    "ingredientCount": 11
   },
   {
     "slug": "fondant-de-foie-de-volaille",
@@ -16882,7 +16882,7 @@
       "author": "RitaE",
       "url": "https://pixabay.com/users/ritae-19628/"
     },
-    "prepTime": 75,
+    "prepTime": 15,
     "cookTime": 30,
     "servings": 8,
     "difficulty": "Facile",
@@ -17722,7 +17722,7 @@
       "cover": "images/recipes/gratin-de-fruits-exotiques-autre-preparation/cover.webp",
       "web": "images/recipes/gratin-de-fruits-exotiques-autre-preparation/web.webp"
     },
-    "prepTime": 90,
+    "prepTime": 30,
     "cookTime": 25,
     "servings": 8,
     "difficulty": "Medio",
@@ -18774,7 +18774,7 @@
       "author": "congerdesign",
       "url": "https://pixabay.com/users/congerdesign-509903/"
     },
-    "prepTime": 140,
+    "prepTime": 20,
     "cookTime": 35,
     "servings": 8,
     "difficulty": "Facile",
@@ -18916,7 +18916,7 @@
       "author": "Pexels",
       "url": "https://pixabay.com/users/pexels-2286921/"
     },
-    "prepTime": 150,
+    "prepTime": 30,
     "cookTime": 55,
     "servings": 8,
     "difficulty": "Medio",
@@ -19340,7 +19340,7 @@
       "author": "summerstock",
       "url": "https://pixabay.com/users/summerstock-79075/"
     },
-    "prepTime": 120,
+    "prepTime": 30,
     "cookTime": 10,
     "servings": 10,
     "difficulty": "Medio",
@@ -21306,7 +21306,7 @@
     "imageCredit": {
       "author": "Ateliers Relief"
     },
-    "prepTime": 90,
+    "prepTime": 30,
     "cookTime": 20,
     "servings": 6,
     "difficulty": "Medio",

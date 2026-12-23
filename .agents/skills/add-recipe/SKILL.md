@@ -75,6 +75,7 @@ Parse the issue body. Each field appears as `### Field Name` followed by the val
 | Difficulty | `difficulty` | One of: Facile, Medio, Difficile |
 | Prep Time (minutes) | `prepTime` | Integer |
 | Cook Time (minutes) | `cookTime` | Integer |
+| (not in the form) | `restTime` | Read it from the steps, see **Resting Time** below. Omit it when the recipe has none |
 | Servings | `servings` | Integer, the number of portions (or pieces) the ingredient quantities are written for. Keep the submitted value, never normalize it to 4 |
 | Tags | `tags` | Split on commas, trim, lowercase French array, see Tag Strategy below |
 | Ingredients | `ingredients` | See below |
@@ -83,6 +84,19 @@ Parse the issue body. Each field appears as `### Field Name` followed by the val
 | History | `history` | Optional anecdote or story about the recipe, omit field if empty |
 | Source | `source` | Omit field if empty |
 | Cover Image | (for images) | If present, download and use as recipe cover |
+
+**Resting Time:**
+
+`restTime` is the total passive waiting of the recipe, in minutes: marinating, chilling, rising, soaking, setting, maturing. The recipe page shows it next to the preparation and cooking times.
+
+- Count only the waits that the source states, of 15 minutes or more, and add them up.
+- For a range, use the lower bound: `2 à 3 h` -> `120`.
+- A night (`une nuit`, `la veille`, `le lendemain`) counts as 12 h: `720`.
+- Leave out optional waits (`idéalement`, `si possible`) and waits without a number (`quelques heures`).
+- Never count the rest in `prepTime` or `cookTime`. When the source or the form gives a preparation time that includes it, take it out.
+- `restTime` goes in the detail JSON only, right after `cookTime`, never in `index.json`. Omit it when there is no rest (no `0`).
+
+Example: a dough that rises 1 h, then 30 min once shaped -> `"restTime": 90`.
 
 **Tag Strategy:**
 
@@ -157,7 +171,8 @@ Visitors pick the number of servings in a dropdown and every ingredient quantity
 8. Generate the slug from the recipe title: lowercase, replace spaces with hyphens, remove accents, keep only `[a-z0-9-]`
 9. Infer missing fields with reasonable defaults:
    - `difficulty`: estimate from technique complexity
-   - `prepTime`/`cookTime`: estimate from recipe
+   - `prepTime`/`cookTime`: estimate from recipe, without the resting time
+   - `restTime`: never estimate it, see **Resting Time** above
    - `servings`: from the source, see **Servings value** above (default 4 only as a last resort)
    - `category`: infer from dish type
    - `tags`: 5-15 relevant French tags, see **Tag Strategy** above
@@ -174,6 +189,7 @@ Visitors pick the number of servings in a dropdown and every ingredient quantity
 8. Infer missing fields with reasonable defaults:
    - `difficulty`: estimate from technique complexity
    - `prepTime`/`cookTime`: estimate from recipe or page metadata (schema.org `recipeYield` gives the servings)
+   - `restTime`: never estimate it, see **Resting Time** above. Page metadata often counts the rest in the preparation time
    - `servings`: from the source, see **Servings value** above (default 4 only as a last resort)
    - `category`: infer from dish type
    - `tags`: 5-15 relevant French tags, see **Tag Strategy** above
@@ -195,6 +211,7 @@ Use a single message with 3 Agent tool calls. Each agent receives the same promp
   "tips": ["..."],
   "prepTime": number,
   "cookTime": number,
+  "restTime": number,
   "servings": number,
   "difficulty": "Facile|Medio|Difficile",
   "category": "...",
@@ -204,7 +221,7 @@ Use a single message with 3 Agent tool calls. Each agent receives the same promp
 
 **Agent prompt template** (adapt the source reference for file vs URL):
 
-> Extract the complete recipe from the following source material. Return ONLY a JSON object with these fields: title, description, ingredients (array of {group?, items[]}), steps (array of {text}), tips (array of strings, omit if none), prepTime (minutes, integer), cookTime (minutes, integer), servings (integer, the number of portions or pieces the quantities are for, as stated by the source), difficulty (Facile/Medio/Difficile), category, source. Extract every ingredient and every step, do not summarize or skip. Write each ingredient with its quantity first, in digits (e.g. "2 eggs", "200 g flour", "1 lime (juice)"), keeping the source's amounts unchanged. All text should be in the original language of the source. If any field is ambiguous, use your best judgment.
+> Extract the complete recipe from the following source material. Return ONLY a JSON object with these fields: title, description, ingredients (array of {group?, items[]}), steps (array of {text}), tips (array of strings, omit if none), prepTime (minutes, integer), cookTime (minutes, integer), restTime (minutes, integer: the sum of the passive waits of 15 minutes or more that the source states, such as marinating, chilling or rising; lower bound of a range; a night is 720; skip optional waits and waits without a number; never count it in prepTime or cookTime; omit if none), servings (integer, the number of portions or pieces the quantities are for, as stated by the source), difficulty (Facile/Medio/Difficile), category, source. Extract every ingredient and every step, do not summarize or skip. Write each ingredient with its quantity first, in digits (e.g. "2 eggs", "200 g flour", "1 lime (juice)"), keeping the source's amounts unchanged. All text should be in the original language of the source. If any field is ambiguous, use your best judgment.
 >
 > Source: [insert file content, image path to read, or fetched URL text]
 
@@ -224,7 +241,7 @@ After all 3 agents return their results, compare them to build a consensus recip
    - Flag steps where the order differs significantly
    - Flag steps where key details differ (temperatures, times, techniques)
 
-3. **Metadata comparison**: Compare title, prepTime, cookTime, servings, difficulty.
+3. **Metadata comparison**: Compare title, prepTime, cookTime, restTime, servings, difficulty.
    - Use majority rule (2-of-3 agreement) for each field
    - Flag fields where all 3 disagree
 
@@ -275,7 +292,7 @@ After building the consensus recipe, launch a **single judge agent** that indepe
 >
 > 1. **Quantities & units**: Check every ingredient quantity against the source. Common errors: confusing g/kg, ml/L, tsp/tbsp, misreading handwritten numbers (6↔0, 1↔7, 5↔8), dropping a digit (150g→15g)
 > 2. **Temperatures**: Verify oven temps, cooking temps. Common errors: °C↔°F confusion, misread digits
-> 3. **Times**: Verify prep/cook times and any times mentioned in steps. Common errors: minutes↔hours, misread digits
+> 3. **Times**: Verify prep/cook times and any times mentioned in steps. Verify that restTime is the sum of the passive waits of 15 minutes or more that the source states (lower bound of a range, a night is 720, no optional or vague waits), and that prepTime and cookTime do not include it. Common errors: minutes↔hours, misread digits
 > 4. **Completeness**: Verify that NO ingredients or steps were omitted. Re-read the source line by line and check each item is present in the consensus
 > 5. **Ingredient names**: Verify correct identification, especially for similar items (e.g., baking soda vs baking powder, cream vs crème fraîche, stock vs broth)
 > 6. **Step ordering**: Verify the steps follow the correct sequence from the source
@@ -395,7 +412,7 @@ Before writing files, check:
    Stop and report if it does.
 3. **Required fields**: slug, title, description, prepTime, cookTime, servings, difficulty, category, tags (non-empty), ingredients (at least one item), steps (at least one)
 4. **Enums**: difficulty is "Facile"|"Medio"|"Difficile"; category is a known value
-5. **Numbers**: prepTime, cookTime are non-negative integers; servings is a positive integer matching the source (see **Servings value**)
+5. **Numbers**: prepTime, cookTime are non-negative integers; restTime, when present, is a positive integer that matches the waits in the steps and is not counted in prepTime (see **Resting Time**); servings is a positive integer matching the source (see **Servings value**)
 6. **Scalable quantities**: every ingredient with an amount starts with it, in digits, in FR, EN and IT alike (see **Ingredient Quantities & Servings**)
 7. **Translations**: both `en` and `it` translations are present with title, description, tags, ingredients, steps, tips (if tips exist in base), and history (if history exists in base)
 
@@ -466,6 +483,7 @@ Key rules:
 - Omit `history` entirely if none (no empty string)
 - Omit `source` entirely if none (no empty string)
 - Include `originalSource` with `type` and `data`, see **Storing the Original Source** above. Place it after `source`, before `translations`.
+- Add `restTime` right after `cookTime` when the recipe has a rest, omit it otherwise (see **Resting Time**)
 - Omit `group` from ingredient objects when there's no group
 - Omit `image` from step objects (not used)
 - Add `timers` on base steps with a duration (Step 4b), never in translated steps
