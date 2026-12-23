@@ -3,7 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { createPortal } from "react-dom"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { ArrowLeft, Clock, CookingPot, ChefHat, UtensilsCrossed, Printer, Share2, Check, Volume2, VolumeX, BookOpen, Maximize2, ChevronUp } from "lucide-react"
+import { ArrowLeft, Clock, CookingPot, ChefHat, Hourglass, UtensilsCrossed, Printer, Share2, Check, Volume2, VolumeX, BookOpen, Maximize2, ChevronUp } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ServingsSelect } from "@/components/ServingsSelect"
 import { localizeRecipeDetail } from "@/lib/localize"
@@ -181,7 +181,7 @@ export function RecipePage() {
       image: `${window.location.origin}${BASE}${recipe.images.cover}`,
       prepTime: toIsoDuration(recipe.prepTime),
       cookTime: toIsoDuration(recipe.cookTime),
-      totalTime: toIsoDuration(recipe.prepTime + recipe.cookTime),
+      totalTime: toIsoDuration(recipe.prepTime + recipe.cookTime + (recipe.restTime ?? 0)),
       recipeYield: `${recipe.servings} ${t("recipe.servings")}`,
       recipeCategory: t(`categories.${recipe.category}`, recipe.category),
       recipeIngredient: recipe.ingredients.flatMap((group) => group.items),
@@ -389,6 +389,7 @@ export function RecipePage() {
   )
 
   const formatTime = (minutes: number) => {
+    if (minutes >= 2880 && minutes % 1440 === 0) return t("recipe.days", { count: minutes / 1440 })
     if (minutes >= 60) {
       const hours = Math.floor(minutes / 60)
       const mins = minutes % 60
@@ -494,13 +495,14 @@ export function RecipePage() {
         )}
 
         {/* Time + Difficulty: the value first, it is what the cook looks for */}
-        <dl className="grid grid-cols-3 divide-x divide-border border-y border-border mt-6 py-4">
+        <dl className={`grid ${recipe.restTime ? "grid-cols-2 gap-y-4 sm:grid-cols-4" : "grid-cols-3"} divide-x divide-border border-y border-border mt-6 py-4`}>
           {[
             { Icon: Clock, label: t("recipe.prep"), value: formatTime(recipe.prepTime) },
             { Icon: CookingPot, label: t("recipe.cook"), value: formatTime(recipe.cookTime) },
+            ...(recipe.restTime ? [{ Icon: Hourglass, label: t("recipe.rest"), value: formatTime(recipe.restTime) }] : []),
             { Icon: ChefHat, label: t("recipe.difficulty"), value: t(`difficulties.${recipe.difficulty}`, recipe.difficulty) },
           ].map(({ Icon, label, value }) => (
-            <div key={label} className="flex flex-col items-center px-1">
+            <div key={label} className={`flex flex-col items-center px-1 ${recipe.restTime ? "max-sm:even:border-r-0" : ""}`}>
               {/* Shown as icon, value, label; the label stays first in the markup for screen readers */}
               <dt className="order-3 mt-0.5 text-xs text-muted-foreground">{label}</dt>
               <dd className="order-2 font-headline text-xl font-bold tracking-[-0.02em]">{value}</dd>
