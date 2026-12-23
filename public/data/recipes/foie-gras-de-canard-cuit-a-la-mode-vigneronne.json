@@ -15,7 +15,7 @@
   "servings": 4,
   "difficulty": "Medio",
   "category": "Antipasti",
-  "origin": "amelie-grandpa",
+  "origin": "amelie-mom",
   "tags": [
     "foie-gras",
     "canard",
@@ -85,7 +85,7 @@
     "Laisser reposer le foie gras au moins 24 heures avant de le consommer.",
     "Vin conseillé : Médoc rouge."
   ],
-  "source": "Les recettes de Maurice Houdré, tome 2, Volailles, lapins, foie gras",
+  "source": "Maman d'Amélie",
   "originalSource": {
     "type": "image",
     "data": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/source.jpg"
