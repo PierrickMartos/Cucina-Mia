@@ -2,6 +2,8 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!-- The router looks for this element each time it renders a link. Without it, the browser searches the whole page. -->
+    <base target="_self" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
@@ -44,34 +46,82 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;800&family=Manrope:wght@400;500;600;700&display=swap" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
-    <!-- Start fetching the data the first page needs while the JS bundle downloads.
-         Same request mode as fetch() in src/lib/recipeData.ts, so the preloaded response is reused. -->
+    <!-- Start fetching the data and the photo the first page needs while the JS bundle downloads.
+         src/lib/recipeData.ts takes the data from window.earlyData. -->
     <script>
       (function () {
         var base = "/Cucina-Mia/"
-        function preload(path) {
+        window.earlyData = {}
+        // Parsed here, so the first render of the app already has it on a return visit
+        function data(path) {
+          var file = fetch(base + path).then(function (res) {
+            return res.ok ? res.json().then(function (body) { return { ok: true, json: function () { return body } } }) : res
+          })
+          file.catch(function () { /* The app reports the failure */ })
+          window.earlyData[path] = file
+          return file
+        }
+        function preload(path, rel, as, type) {
           var link = document.createElement("link")
-          link.rel = "preload"
-          link.as = "fetch"
-          link.crossOrigin = "anonymous"
+          link.rel = rel
+          if (as) link.as = as
+          if (type) link.type = type
           link.href = base + path
           document.head.appendChild(link)
         }
+        // The photos without an AVIF copy, or "*" for all of them (scripts/vite-plugin-avif.ts)
+        var webpOnly = "images/recipes/crepes-chandeleur/web.webp images/recipes/crepes-flambees/web.webp images/recipes/crepes-salees/web.webp images/recipes/gateau-de-savoie/web.webp images/recipes/gratin-butternut/web.webp images/recipes/gratin-de-bettes/web.webp images/recipes/salade-americaine-aux-champignons-de-paris/web.webp".split(" ")
+        // Same format as avifSrcSet() in src/lib/photo.ts. A browser that cannot show AVIF skips the preload
+        function photo(path) {
+          var avif = webpOnly[0] !== "*" && /\.webp$/.test(path) && webpOnly.indexOf(path) < 0
+          preload(avif ? path.replace(/webp$/, "avif") : path, "preload", "image", avif && "image/avif")
+        }
+        // Same choice as src/i18n/index.ts and toLanguage() in src/i18n/languages.ts
+        function language() {
+          var code
+          try { code = localStorage.getItem("cucina-mia-lang") } catch (e) { /* Storage blocked */ }
+          code = (code || (navigator.languages && navigator.languages[0]) || navigator.language || "").slice(0, 2)
+          return code === "en" || code === "it" ? code : "fr"
+        }
+        // Same pick as src/lib/recipeOfTheDay.ts
+        function recipeOfTheDay() {
+          var slugs = "pasta-carbonara pasta-per-torta-veloce chakchouka-du-brunch ravioli-ricotta-spinaci pasta-amatriciana crumble-ananas-mangue avocado-toast clafoutis-mangue-curcuma-caramel-citronelle gateaux-ananas-mojito canneles tarte-tatin-mangue-espelette verrines-tarte-citron-meringuee gateau-de-savoie ravioli-prosciutto-caprino panna-cotta-aux-framboises creme-avocat-mousse-concombre poulet-korma-riz-basmati coquillettes-jambon-truffe coulant-au-chocolat katsudon gnocchi-broccoli-al-forno gnocchi-crema-peperone creme-de-carottes-aux-pommes rouleaux-de-printemps rouleaux-de-saison-fleurs-fruits-legumes pasta-pesto-agrumes curry-paneng-poulet-feuilles-combawa polpette-al-sugo pain-pita-turbo poulet-au-curry coquilletto-au-chorizo effiloche-de-porc four-patate-douce-carotte-lardons-pita four-tomates-aubergines-courgettes-pesto  gnocchi-aubergines-curry gnocchi-champi-ail-au-four gratin-butternut gratin-ravioles-poireaux lentilles-corail-garam-massala macaronis-fromage-facon-risotto orgesotto-pommes-magret-canard penne-creme-chevre-noix poulet-tikka-massala risotto-a-la-milanaise risotto-champignons-foie-gras-noisettes risotto-cheddar-bacon risotto-roquette-jambon-mascarpone souffle-au-fromage tarte-tomate-mozza-basilic tartine-agneau-legumes tartine-de-lamour tartine-oeufs-chorizo tomates-farcies pain-au-lait-de-mamie-yvette poulet-tandoori pesto-presto naans-nature naans-au-fromage caprese-di-tuffoli gateau-de-semoule fusilloni-alla-norma biryani-agneau  fettuccine-funghi-porcini pasta-lenticchie-melanzane-yogurt-tapenade gnocchi-alla-sorrentina cookies-sales-au-comte bananamisu pasta-tartuffo carpaccio-de-tomates-au-pesto-de-pistaches gaspacho-de-pasteque-a-la-feta mayak-gyeran poke-bowl-falafel-mangue curry-vert-de-pierrick pates-chevre-speck-et-huile-de-truffe pancakes-moelleux-sirop-erable gaspacho-pasteque-tomates melon-basilic riz-tomates-cerises-et-feta-au-four poulet-sauce-moutarde aubergines-braisees-au-porc-et-riz flan-a-la-ratatouille legumes-du-soleil-et-feta-rotis poulet-gingembre-et-cajou porc-au-caramel omelette-a-la-courgette filet-mignon-creme-moutarde salade-orzo-pasteque pita-dwich-italian-style curry-legumes galette-banane framboisier-facile-moelleux crepes-chandeleur gaufre-liegeoise boeuf-mode-a-l-ancienne chausson-de-viande-a-l-orientale couscous-d-agneau-et-de-poulet curry-d-agneau estouffade-de-boeuf-a-la-bourguignonne filet-mignon-de-porc-a-la-sauge fricassee-de-veau-aux-aubergines-et-pruneaux piccata-de-veau-au-porto roti-de-porc-farci-en-croute saute-d-agneau-aux-primeurs-ou-navarin-printanier selle-d-agneau-en-mosaiques tourte-de-viande-aux-pommes-de-terre beignets-d-aubergines concombres-farcis flan-de-courgettes-gratinees flan-de-pointes-d-asperges gratin-de-bettes pommes-amandines terrine-de-courgettes-au-basilic timbale-d-epinards tomates-soufflees tourte-de-pommes-de-terre confiture-de-fruits-d-hiver confiture-de-fruits-rouges confiture-de-peches confiture-de-poires-aux-agrumes confiture-de-rhubarbe-pommes-et-bananes confiture-d-oignons-et-de-raisins confiture-d-oranges gelee-d-agrumes-aux-zestes-confits gelee-et-confit-de-coings-et-pommes marmelade-de-citrouille glace-a-la-creme-anglaise glaces-ou-sorbets-aux-fruits sorbets glace-au-yaourt-et-citron-orange creme-de-potiron potage-a-l-oseille potage-bonne-femme soupe-a-l-ail chorba assiette-bagatelle-aux-champignons-de-paris assiette-de-crudites assiette-landaise assiette-neptune assiette-norvegienne assiette-solognote avocat-farci-a-la-parisienne avocat-farci-aux-crevettes carottes-au-cumin champignons-a-la-grecque courgettes-a-la-grecque filets-de-merlan-ou-de-maquereau-facon-rollmops fonds-d-artichaut-a-l-orientale oeufs-a-la-russe oeufs-durs-vert-pre oeufs-en-gelee oeufs-farcis-au-thon pate-en-croute-de-veau-et-jambon-aux-pistaches petits-maquereaux-marines-aux-aromates rillettes-de-saumon salade-americaine-aux-champignons-de-paris salade-chinoise-aux-champignons-de-paris salade-de-boeuf-et-champignons-a-la-parisienne salade-de-coquillettes-a-la-mexicaine salade-de-coquillettes-aux-champignons-de-paris salade-de-haddock-au-riz-et-chou-rouge salade-de-lentilles-et-boeuf-pot-au-feu salade-de-papillons-au-blanc-de-volaille salade-de-riz-aux-fruits-de-mer salade-flamande-aux-champignons-de-paris salade-percheronne-aux-champignons-de-paris taboule taboule-aux-fruits-de-mer tomates-en-surprise-aux-champignons-de-paris cake-aux-olives-et-au-jambon blinis crepes-salees crepes-savoyardes-aux-morilles dartois-au-thon dartois-savoyard escargots-a-la-bordelaise escargots-a-la-forestiere flamiche-ou-tarte-aux-poireaux gnocchis-a-la-parisienne gnocchis-a-la-romaine quenelles-du-papi oeufs-cocotte-au-curry oeufs-cocotte-au-saumon oeufs-poches-en-matelote pain-d-oeufs-a-la-basquaise quiche-aux-moules-et-champignons tarte-a-l-oignon tarte-a-la-nicoise tarte-au-thon-a-la-catalane bar-loup-de-mer-sauce-regence-farci-d-une-mosaique-de-legumes chausson-ou-feuillete-aux-fruits-de-mer couscous-de-poissons-et-fruits-de-mer darne-de-saumon-a-l-oseille filets-de-rouget-au-safran filets-de-sole-a-la-norvegienne flan-au-crabe fricassee-de-lotte-au-noilly fricassee-de-lotte-aux-pates-fraiches haddock-a-l-alsacienne homard-a-l-americaine bouillabaisse calderade-de-poisson marmite-du-pecheur mariniere-de-saumon-aux-primeurs mousse-de-poisson paupiette-de-sole-farcie-aux-crevettes saumon-marine tagliatelles-aux-moules terrine-aux-crevettes-et-poivrons-verts terrines-et-mousse-de-poisson timbale-de-fruits-de-mer tourte-cherbourgeoise blancs-de-volaille-au-curry canard-farci-braise-aux-navets canard-ou-caneton-a-l-orange chicken-curry cuisses-de-poulet-grillees-au-citron escalopes-de-canard-au-gingembre faisan-au-chou faisan-braise-sur-choucroute flan-de-foie-de-volaille flan-de-foie-de-volaille-et-sa-mousse-de-tomates foie-gras-de-canard-cuit-a-la-mode-vigneronne fondant-de-foie-de-volaille jambonnettes-de-volaille lapin-aux-pruneaux magret-de-canard-au-gingembre pate-en-croute-de-foie-de-volaille-ou-terrine pintadeau-au-paprika poularde-en-pot-au-feu poulet-au-miel-et-aux-epices rable-et-cuisses-de-lapin rillettes-de-lapin terrine-de-canard terrine-de-lapin-aux-noisettes-et-genievre bavarois-a-la-banane charlotte-au-chocolat charlotte-au-marron charlottes-aux-fraises-ou-framboises charlottes-aux-peches clafoutis-aux-fruits cremes-en-petits-pots-ou-grand-moule crepes-sucrees crepes-a-la-peche-et-glace crepes-flambees crepes-normandes crepes-soufflees flan-a-la-noix-de-coco flan-au-cacao fondant-a-l-orange fondant-aux-abricots fondant-aux-poires-caramelisees gratin-de-bananes-kiwis-ananas gratin-de-bananes-kiwis-ananas-mangues-litchis gratin-de-fruits-exotiques-autre-preparation gratin-de-poires gratin-de-pommes gratin-de-prunes marquise-au-chocolat mousse-au-chocolat-blanc mousse-au-chocolat-noir pudding-aux-fruits pudding-de-fruits soupe-de-peches-a-la-menthe-et-chocolat-noir soupe-de-peches-aux-agrumes biscuit-aux-amandes biscuit-aux-fruits biscuit-aux-poires-et-chocolat-noir biscuit-aux-pruneaux cake-aux-fruits gateau-au-chocolat gateau-au-fromage-blanc gateau-aux-carottes gateau-aux-marrons-l-ardechois gateau-aux-noix gateau-de-pommes-confites gateau-fondant-aux-poires-caramelisees gateau-suedois-en-pate-levee-a-la-cannelle buche-aux-marrons-de-germaine-houdre petits-biscuits-au-chocolat tarte-a-la-rhubarbe-et-aux-pommes tarte-au-potiron tarte-bonne-femme souffle-a-la-bisque-de-homard souffle-a-la-tomate souffle-au-fromage-du-papi souffle-aux-champignons souffle-aux-crevettes souffle-aux-moules souffle-crecy souffle-florentin souffle-antillais souffle-arlequin souffle-aux-poires souffle-glace-a-l-orange souffle-liqueur souffle-martiniquais fruits-deguises truffes-au-chocolat truffes-au-marron-et-chocolat aubergines-teriyaki creme-venitienne flan-au-fromage-sauce-tomate crumble-aux-pommes crumble-aux-fruits-et-aux-flocons-d-avoine butter-chicken pains-naans-beurre-a-l-ail cake-au-citron-pierre-herme".split(" ")
+          var now = new Date()
+          var day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate()
+          var h = 0x811c9dc5
+          for (var i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 0x01000193)
+          return slugs[(h >>> 0) % slugs.length]
+        }
         var hash = location.hash
+        // Scripts of the pages that are not in the main bundle, per route (scripts/vite-plugin-page-chunks.ts)
+        var chunks = {"about":["assets/AboutPage-UqubQVUQ.js","assets/motion-DHGasoTJ.js"],"favorites":["assets/FavoritesPage-CvH9P9nw.js"],"pantry":["assets/PantryPage-BaCcTEOM.js"],"recipes":["assets/RecipesPage-BIpAa3IN.js","assets/focus-trap-react-DxCm-QsP.js"]}
+        var page = (/^#\/(\w+)/.exec(hash) || [])[1]
+        if (Object.prototype.hasOwnProperty.call(chunks, page)) chunks[page].forEach(function (path) { preload(path, "modulepreload") })
         var recipe = /^#\/recipe\/([^/?#]+)/.exec(hash)
-        if (recipe) preload("data/recipes/" + recipe[1] + ".json")
-        else if (/^(#\/?(recipes)?)?([?].*)?$/.test(hash)) preload("data/recipes/index.json")
+        if (recipe) {
+          // The photo waits for this small file: started together, it delays the JS bundle
+          data("data/recipes/" + recipe[1] + ".json")
+            .then(function (res) { return res.ok && res.json() })
+            .then(function (detail) { if (detail) photo(detail.images.cover) })
+            .catch(function () {})
+        } else if (/^(#\/?(recipes)?)?([?].*)?$/.test(hash)) {
+          data("data/recipes-index/" + language() + ".json")
+          var today = /^#?\/?$/.test(hash) && recipeOfTheDay()
+          // Same rule as the <picture> in src/components/RecipeOfTheDay.tsx
+          if (today) photo("images/recipes/" + today + (matchMedia("(min-width: 640px)").matches ? "/cover.webp" : "/web.webp"))
+        }
       })()
     </script>
-    <script type="module" crossorigin src="/Cucina-Mia/assets/index-DUUQ6JCG.js"></script>
+    <script type="module" crossorigin src="/Cucina-Mia/assets/index-CfmagVf6.js"></script>
     <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/react-DhGenoIF.js">
-    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/motion-CVI1bOwk.js">
-    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/i18n-HSGZeUcZ.js">
-    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/heart-U2efz5i-.js">
-    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/LoadError-3Yhvv17f.js">
-    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/text-BI9TqbDd.js">
-    <link rel="stylesheet" crossorigin href="/Cucina-Mia/assets/index-CLRyxzHU.css">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/i18n-CV3UtNCL.js">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/createLucideIcon-wWdN56Y0.js">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/arrow-right-BJ8XaDVk.js">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/Photo-D_rSZFrl.js">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/LoadError-DvCp8Myf.js">
+    <link rel="modulepreload" crossorigin href="/Cucina-Mia/assets/text-QHKzvlbq.js">
+    <link rel="stylesheet" crossorigin href="/Cucina-Mia/assets/index-DQTuHFHt.css">
   </head>
   <body>
     <div id="root"></div>
