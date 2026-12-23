@@ -73,7 +73,7 @@ describe("install banner", () => {
     render(<InstallBanner />)
     expect(screen.queryByText("Installer Cucina Mia sur votre iPhone")).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(1500))
-    expect(screen.getByText("Installer Cucina Mia sur votre iPhone")).toBeInTheDocument()
+    expect(await screen.findByText("Installer Cucina Mia sur votre iPhone")).toBeInTheDocument()
     expect(screen.getByText("Sur l'écran d'accueil")).toBeInTheDocument()
 
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Fermer" }))

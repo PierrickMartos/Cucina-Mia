@@ -1,26 +1,40 @@
 import { Link } from "react-router-dom"
-import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import { Clock, Users, ArrowRight } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { localizeRecipeSummary } from "@/lib/localize"
 import { prefetchRecipe } from "@/lib/recipeData"
-import type { ReactNode } from "react"
+import { memo, type ReactNode } from "react"
 import { FavoriteButton } from "@/components/FavoriteButton"
+import { Photo } from "@/components/Photo"
+import { preloadPhoto } from "@/lib/photo"
 import type { RecipeSummary } from "@/types/recipe"
 
 const BASE = import.meta.env.BASE_URL
 
-// A press is almost always followed by the navigation: start the hero image download right away.
-function preloadImage(src: string) {
-  const img = new Image()
-  img.src = src
+// The same few category, difficulty and origin labels are on every card: translate each one once
+const labels = new WeakMap<TFunction, Map<string, string>>()
+function label(t: TFunction, group: string, value: string) {
+  let known = labels.get(t)
+  if (!known) labels.set(t, (known = new Map()))
+  const key = `${group}.${value}`
+  let text = known.get(key)
+  if (text === undefined) known.set(key, (text = t(key, value)))
+  return text
 }
 
-/** `children` is shown under the description (e.g. the pantry match summary). */
-export function RecipeCard({ recipe: rawRecipe, children }: { recipe: RecipeSummary; children?: ReactNode }) {
-  const { t, i18n } = useTranslation()
-  const recipe = localizeRecipeSummary(rawRecipe, i18n.language)
+interface RecipeCardProps {
+  recipe: RecipeSummary
+  /** From the parent: one useTranslation() per card is slow in a long list. */
+  t: TFunction
+  language: string
+  /** Shown under the description (e.g. the pantry match summary). */
+  children?: ReactNode
+}
+
+export const RecipeCard = memo(function RecipeCard({ recipe: rawRecipe, t, language, children }: RecipeCardProps) {
+  const recipe = localizeRecipeSummary(rawRecipe, language)
   const totalTime = recipe.prepTime + recipe.cookTime
 
   return (
@@ -33,29 +47,32 @@ export function RecipeCard({ recipe: rawRecipe, children }: { recipe: RecipeSumm
       onPointerEnter={() => prefetchRecipe(recipe.slug)}
       onFocus={() => prefetchRecipe(recipe.slug)}
       onTouchStart={() => prefetchRecipe(recipe.slug)}
-      onPointerDown={() => preloadImage(`${BASE}${recipe.images.cover}`)}
+      // A press is almost always followed by the navigation: start the hero image download right away
+      onPointerDown={() => preloadPhoto(`${BASE}${recipe.images.cover}`)}
     >
       <Card className="overflow-hidden py-0 h-full bg-surface-lowest rounded-[1.5rem] transition-all duration-300 hover:shadow-ambient">
         <div className="aspect-[4/3] overflow-hidden relative editorial-grain">
-          <img
-            src={`${BASE}${recipe.images.web}`}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            loading="lazy"
-            decoding="async"
-          />
+          <Photo srcSet={`${BASE}${recipe.images.web}`}>
+            <img
+              src={`${BASE}${recipe.images.web}`}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+            />
+          </Photo>
         </div>
         <CardContent className="relative px-5 pb-5 pt-0">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <Badge variant="secondary" className="text-xs uppercase tracking-wider">
-              {t(`categories.${recipe.category}`, recipe.category)}
+              {label(t, "categories", recipe.category)}
             </Badge>
             <Badge variant="outline" className="text-muted-foreground text-xs">
-              {t(`difficulties.${recipe.difficulty}`, recipe.difficulty)}
+              {label(t, "difficulties", recipe.difficulty)}
             </Badge>
             {recipe.origin && recipe.origin !== "none" && (
               <Badge variant="outline" className="text-primary/80 border-primary/30 text-xs">
-                {t(`origins.${recipe.origin}`, recipe.origin)}
+                {label(t, "origins", recipe.origin)}
               </Badge>
             )}
           </div>
@@ -82,7 +99,7 @@ export function RecipeCard({ recipe: rawRecipe, children }: { recipe: RecipeSumm
         </CardContent>
       </Card>
     </Link>
-    <FavoriteButton slug={recipe.slug} title={recipe.title} className="absolute top-3 right-3 z-10" />
+    <FavoriteButton t={t} slug={recipe.slug} title={recipe.title} className="absolute top-3 right-3 z-10" />
     </div>
   )
-}
+})

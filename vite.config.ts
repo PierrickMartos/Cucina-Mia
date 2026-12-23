@@ -5,6 +5,9 @@ import type { Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { sharePages } from "./scripts/vite-plugin-share-pages.ts"
+import { recipeOrder } from "./scripts/vite-plugin-recipe-order.ts"
+import { avifPhotos } from "./scripts/vite-plugin-avif.ts"
+import { pageChunksInHtml } from "./scripts/vite-plugin-page-chunks.ts"
 import { serviceWorker } from "./scripts/vite-plugin-service-worker.ts"
 
 // Original recipe sources (source.*, source-*: photos of handwritten recipes, PDFs…) live next to the
@@ -31,7 +34,7 @@ function excludeRecipeSources(): Plugin {
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || "/Cucina-Mia/",
-  plugins: [react(), tailwindcss(), excludeRecipeSources(), sharePages(), serviceWorker()],
+  plugins: [react(), tailwindcss(), excludeRecipeSources(), recipeOrder(), pageChunksInHtml(), avifPhotos(), sharePages(), serviceWorker()],
   build: {
     rolldownOptions: {
       output: {

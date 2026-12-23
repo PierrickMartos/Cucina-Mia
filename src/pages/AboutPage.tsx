@@ -1,7 +1,8 @@
-import { useEffect } from "react"
+import { useLayoutEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Heart } from "lucide-react"
 import { motion, useMotionValue, useTransform, useReducedMotion } from "motion/react"
+import { Photo } from "@/components/Photo"
 
 const BASE = import.meta.env.BASE_URL
 
@@ -11,7 +12,8 @@ export function AboutPage() {
   const scrollY = useMotionValue(0)
   const heroY = useTransform(scrollY, (v) => (reduceMotion ? 0 : v * 0.5))
 
-  useEffect(() => {
+  // A layout effect: it listens before useScrollRestoration (in App) scrolls the page
+  useLayoutEffect(() => {
     const scrollEl = document.querySelector("main")
     if (!scrollEl) return
     function onScroll() { scrollY.set(scrollEl!.scrollTop) }
@@ -23,12 +25,14 @@ export function AboutPage() {
     <div className="pb-12">
       {/* Full-width hero */}
       <div className="relative overflow-hidden h-[55vh] sm:h-[65vh]">
-        <motion.img
-          src={`${BASE}images/nonna.webp`}
-          alt={t("about.heroAlt")}
-          style={{ y: heroY }}
-          className="absolute inset-0 h-[115%] w-full object-cover object-center"
-        />
+        <Photo srcSet={`${BASE}images/nonna.webp`}>
+          <motion.img
+            src={`${BASE}images/nonna.webp`}
+            alt={t("about.heroAlt")}
+            style={{ y: heroY }}
+            className="absolute inset-0 h-[115%] w-full object-cover object-center"
+          />
+        </Photo>
         {/* Gradient: dark top-left for text legibility, fades to cream at bottom */}
         <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-black/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
@@ -73,11 +77,13 @@ export function AboutPage() {
 
           {/* Right: image */}
           <div className="w-full sm:w-64 shrink-0">
-            <img
-              src={`${BASE}images/about-side.webp`}
-              alt={t("about.sideAlt")}
-              className="w-full rounded-2xl shadow-ambient object-cover aspect-[4/3] sm:aspect-auto sm:h-64"
-            />
+            <Photo srcSet={`${BASE}images/about-side.webp`}>
+              <img
+                src={`${BASE}images/about-side.webp`}
+                alt={t("about.sideAlt")}
+                className="w-full rounded-2xl shadow-ambient object-cover aspect-[4/3] sm:aspect-auto sm:h-64"
+              />
+            </Photo>
           </div>
         </div>
       </motion.div>
@@ -93,11 +99,13 @@ export function AboutPage() {
         <div className="flex flex-col sm:flex-row gap-8 sm:gap-12 items-start max-w-3xl lg:max-w-5xl mx-auto">
           {/* Left: image */}
           <div className="w-full sm:w-64 shrink-0">
-            <img
-              src={`${BASE}images/about-built-with.webp`}
-              alt={t("about.builtAlt")}
-              className="w-full rounded-2xl shadow-ambient object-cover aspect-[4/3] sm:aspect-auto sm:h-64"
-            />
+            <Photo srcSet={`${BASE}images/about-built-with.webp`}>
+              <img
+                src={`${BASE}images/about-built-with.webp`}
+                alt={t("about.builtAlt")}
+                className="w-full rounded-2xl shadow-ambient object-cover aspect-[4/3] sm:aspect-auto sm:h-64"
+              />
+            </Photo>
           </div>
 
           {/* Right: text */}

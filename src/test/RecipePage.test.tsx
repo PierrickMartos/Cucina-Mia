@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import i18n from "i18next"
+import { Layout } from "@/components/Layout"
+import { loadRecipe } from "@/lib/recipeData"
 import { RecipePage } from "@/pages/RecipePage"
 
 const mockRecipe = {
@@ -45,6 +47,20 @@ describe("RecipePage", () => {
         ok: true,
         json: async () => mockRecipe,
       }) as Response
+  })
+
+  it("shows the header back button when the recipe is ready in the first render", async () => {
+    await loadRecipe("pasta-carbonara")
+    render(
+      <MemoryRouter initialEntries={["/recipe/pasta-carbonara"]}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/recipe/:slug" element={<RecipePage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+    expect(within(document.getElementById("header-left-slot")!).getByRole("button", { name: "Back" })).toBeInTheDocument()
   })
 
   it("renders recipe title in hero card", async () => {
@@ -115,7 +131,7 @@ describe("RecipePage", () => {
     await user.click(screen.getByRole("tab", { name: "Instructions" }))
     await user.click(screen.getByRole("button", { name: /^Ingredients\s*1\/2$/ }))
 
-    const sheet = screen.getByRole("dialog", { name: /Ingredients/ })
+    const sheet = await screen.findByRole("dialog", { name: /Ingredients/ })
     expect(within(sheet).getByText(ingredient("400g spaghetti"))).toHaveClass("line-through")
     await user.click(within(sheet).getByText(ingredient("200g guanciale")).closest("label")!)
     expect(within(sheet).getByText("2/2")).toBeInTheDocument()
@@ -300,7 +316,7 @@ describe("RecipePage timers and related recipes", () => {
       ({
         ok: true,
         json: async () =>
-          String(url).endsWith("index.json")
+          /recipes-index\/|index\.json/.test(String(url))
             ? [summary("pasta-amatriciana", "Pasta all'Amatriciana"), summary("pesto-presto", "Pesto Presto")]
             : recipe,
       }) as Response) as typeof fetch

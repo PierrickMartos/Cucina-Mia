@@ -5,7 +5,7 @@ import { useRecipeIndex } from "@/lib/recipeData"
 
 /** "You might also like" cards at the end of a recipe, from its curated `related` slugs. */
 export function RelatedRecipes({ slugs }: { slugs: string[] }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { recipes } = useRecipeIndex()
   const bySlug = new Map(recipes.map((r) => [r.slug, r]))
   const related = slugs.flatMap((slug) => bySlug.get(slug) ?? [])
@@ -19,7 +19,7 @@ export function RelatedRecipes({ slugs }: { slugs: string[] }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {related.map((recipe, index) => (
           <AnimateInView key={recipe.slug} index={index}>
-            <RecipeCard recipe={recipe} />
+            <RecipeCard recipe={recipe} t={t} language={i18n.language} />
           </AnimateInView>
         ))}
       </div>

@@ -9,6 +9,7 @@ import { useRecipeIndex } from "@/lib/recipeData"
 import { localizeRecipeSummary } from "@/lib/localize"
 import { useRecipeSearch } from "@/hooks/useRecipeSearch"
 import { SemanticSearchIndicator } from "@/components/SemanticSearchIndicator"
+import { Photo } from "@/components/Photo"
 import { RecentlyViewed } from "@/components/RecentlyViewed"
 import { RecipeOfTheDay } from "@/components/RecipeOfTheDay"
 import { LoadError } from "@/components/LoadError"
@@ -179,14 +180,16 @@ export function HomePage() {
                 className="group cursor-pointer"
               >
                 <article className="relative h-36 sm:h-48 lg:h-72 overflow-hidden rounded-[1.5rem] editorial-grain">
-                  <img
-                    {...cat.image}
-                    alt=""
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    // The first cards are close to the first screen: don't wait for layout to start loading them
-                    loading={index < 2 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
+                  <Photo srcSet={cat.image.srcSet ?? cat.image.src} sizes={cat.image.sizes}>
+                    <img
+                      {...cat.image}
+                      alt=""
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      // The first cards are close to the first screen: don't wait for layout to start loading them
+                      loading={index < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                  </Photo>
                   <div className="vignette-overlay absolute inset-0 flex flex-col justify-end p-3.5 sm:p-5">
                     <span className="text-white/80 font-body uppercase tracking-widest text-xs mb-1">
                       {cat.count} · {cat.category}

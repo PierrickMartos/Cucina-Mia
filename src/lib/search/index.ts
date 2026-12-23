@@ -99,11 +99,24 @@ export function mergeResults(lexical: LexicalResult, semantic: SemanticHit[] | n
   return [...scores].sort((a, b) => b[1] - a[1]).map(([slug]) => slug)
 }
 
-function mentions(recipe: RecipeSummary, word: string | undefined) {
-  if (!word) return false
-  const translations = Object.values(recipe.translations ?? {})
-  const texts = [recipe.title, ...recipe.tags, ...translations.flatMap((t) => [t.title ?? "", ...(t.tags ?? [])])]
-  return texts.some((text) => tokenize(text).includes(word))
+interface RecipeFacts {
+  /** Normalised French tags. */
+  tags: Set<string>
+  /** Stems of the title and the tags, in every language. */
+  words: Set<string>
+}
+
+const factsByRecipe = new WeakMap<RecipeSummary, RecipeFacts>()
+
+function factsOf(recipe: RecipeSummary): RecipeFacts {
+  let facts = factsByRecipe.get(recipe)
+  if (!facts) {
+    const translations = Object.values(recipe.translations ?? {})
+    const texts = [recipe.title, ...recipe.tags, ...translations.flatMap((t) => [t.title ?? "", ...(t.tags ?? [])])]
+    facts = { tags: new Set(recipe.tags.map(normalize)), words: new Set(texts.flatMap(tokenize)) }
+    factsByRecipe.set(recipe, facts)
+  }
+  return facts
 }
 
 /**
@@ -122,12 +135,12 @@ export function applyConstraints(
     const recipe = bySlug.get(slug)
     if (!recipe || excluded.has(slug)) return false
     if (query.maxMinutes !== undefined && recipe.prepTime + recipe.cookTime > query.maxMinutes) return false
+    const { tags, words } = factsOf(recipe)
     // "facile" also matches "Framboisier facile" or a recipe tagged "facile" rated a bit harder.
-    if (query.difficulty && recipe.difficulty !== query.difficulty && !mentions(recipe, query.difficultyWord)) return false
-    const tags = recipe.tags.map(normalize)
-    const kept = query.keepTags.some((tag) => tags.includes(tag))
-    if (!kept && query.avoidTags.some((tag) => tags.includes(tag))) return false
-    if (query.requireTags.some((group) => !group.some((tag) => tags.includes(tag)))) return false
+    if (query.difficulty && recipe.difficulty !== query.difficulty && !words.has(query.difficultyWord ?? "")) return false
+    const kept = query.keepTags.some((tag) => tags.has(tag))
+    if (!kept && query.avoidTags.some((tag) => tags.has(tag))) return false
+    if (query.requireTags.some((group) => !group.some((tag) => tags.has(tag)))) return false
     return true
   })
 }

@@ -13,12 +13,14 @@ describe("recipe data cache", () => {
   it("refetches the index after a failed request", async () => {
     const fetchMock = vi
       .fn()
+      // The light index, then the full one it falls back to
+      .mockRejectedValueOnce(new Error("offline"))
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce({ ok: true, json: async () => [] })
     globalThis.fetch = fetchMock
     await expect(loadRecipeIndex()).rejects.toThrow("offline")
     await expect(loadRecipeIndex()).resolves.toEqual([])
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it("caches each recipe detail, including missing recipes", async () => {

@@ -7,7 +7,7 @@ import { RecipesPage } from "@/pages/RecipesPage"
 
 function LocationDisplay() {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}{location.search}</div>
+  return <div data-testid="location" data-entry={location.key}>{location.pathname}{location.search}</div>
 }
 
 const mockRecipes = [
@@ -301,5 +301,17 @@ describe("RecipesPage", () => {
     await user.click(button)
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
+  })
+
+  it("leaves the history entry alone when the URL already matches the filters", async () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/recipes", search: "?category=Dolci&sort=alpha", key: "opened" }]}>
+        <RecipesPage />
+        <LocationDisplay />
+      </MemoryRouter>
+    )
+    expect(await screen.findByText("Tiramisù Classico")).toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent("/recipes?category=Dolci&sort=alpha")
+    expect(screen.getByTestId("location")).toHaveAttribute("data-entry", "opened")
   })
 })

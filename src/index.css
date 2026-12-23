@@ -168,6 +168,51 @@
   animation-delay: var(--stagger-delay, 0ms);
 }
 
+/* Entrances: from this state to the normal one */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-from));
+  }
+}
+
+/* Safari corrects the scroll position by about 1px each time the page grows during the entrance and just after.
+   After a back navigation, the list then drifts from its restored position. */
+@keyframes no-scroll-anchoring {
+  from,
+  to {
+    overflow-anchor: none;
+  }
+}
+
+.page-enter {
+  --rise-from: 10px;
+  animation:
+    rise 450ms ease-out backwards,
+    no-scroll-anchoring 1s;
+}
+
+.recipe-card-enter {
+  --rise-from: 24px;
+  animation: rise 500ms ease-out backwards;
+}
+
+.tab-list-enter {
+  --rise-from: 10px;
+  animation: rise 400ms ease-out 350ms backwards;
+}
+
+@keyframes logo-enter {
+  from {
+    opacity: 0;
+    letter-spacing: -0.2em;
+  }
+}
+
+.logo-enter {
+  animation: logo-enter 900ms ease backwards;
+}
+
 /* Tab content entrance */
 @keyframes tab-enter {
   from {

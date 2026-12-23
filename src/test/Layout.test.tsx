@@ -72,3 +72,39 @@ describe("Layout logo", () => {
     expect(utterance.voice).toEqual({ lang: "it-IT", name: "Alice" })
   })
 })
+
+describe("Layout movements", () => {
+  beforeEach(() => { i18n.changeLanguage("en") })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  function renderApp() {
+    return render(
+      <MemoryRouter initialEntries={["/recipes"]}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="*" element={<p>page</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    )
+  }
+
+  const bottomTabs = () => [...document.querySelectorAll("nav:last-of-type a[href^='/']")]
+  const highlighted = () => bottomTabs().filter((tab) => tab.querySelector(".gradient-primary")).map((tab) => tab.textContent)
+
+  it("keeps the highlight on the right tab after quick successive taps", async () => {
+    const user = userEvent.setup()
+    renderApp()
+    expect(highlighted()).toEqual(["Recipes"])
+    for (const name of ["Favorites", "Home", "About", "Favorites"]) {
+      await user.click(bottomTabs().find((tab) => tab.textContent === name)!)
+      expect(highlighted()).toEqual([name])
+    }
+  })
+
+  it("shows the page and the logo in their final state at once with reduced motion", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)" }))
+    const { container } = renderApp()
+    expect(container.querySelector("[class*='-enter']")).toBeNull()
+  })
+})

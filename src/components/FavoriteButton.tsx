@@ -1,9 +1,10 @@
-import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import { Heart } from "lucide-react"
-import { toggleFavorite, useFavorites } from "@/lib/savedRecipes"
+import { toggleFavorite, useIsFavorite } from "@/lib/savedRecipes"
 import { cn } from "@/lib/utils"
 
 interface FavoriteButtonProps {
+  t: TFunction
   slug: string
   title: string
   /** "overlay": round button over a photo. "pill": outlined button with a label, like Share. */
@@ -11,9 +12,8 @@ interface FavoriteButtonProps {
   className?: string
 }
 
-export function FavoriteButton({ slug, title, variant = "overlay", className }: FavoriteButtonProps) {
-  const { t } = useTranslation()
-  const active = useFavorites().includes(slug)
+export function FavoriteButton({ t, slug, title, variant = "overlay", className }: FavoriteButtonProps) {
+  const active = useIsFavorite(slug)
   const label = active ? t("favorites.remove", { title }) : t("favorites.add", { title })
 
   if (variant === "pill") {

@@ -1,3 +1,5 @@
+import { pendingPhoto } from "./helpers/pendingPhoto"
+
 // The browser's service worker API is the system boundary here: it is faked, the update policy is real.
 async function setup({ controlled }: { controlled: boolean }) {
   vi.resetModules()
@@ -43,5 +45,32 @@ describe("app update", () => {
     expect(registration.update).not.toHaveBeenCalled()
     setVisibility("visible")
     expect(registration.update).toHaveBeenCalledOnce()
+  })
+
+  it.each([[true, 1], [false, 0]])("looks for a new version when the app opens (already installed: %s)", async (installed, checks) => {
+    const { registration } = await setup({ controlled: installed })
+    Object.assign(navigator.serviceWorker, { register: async () => registration })
+    vi.stubEnv("PROD", true)
+    const { registerServiceWorker } = await import("@/lib/serviceWorker")
+    registerServiceWorker()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(registration.update).toHaveBeenCalledTimes(checks)
+    vi.unstubAllEnvs()
+  })
+
+  it("installs the offline copy only after the photos on screen", async () => {
+    const { registration } = await setup({ controlled: false })
+    const installed: string[] = []
+    Object.assign(navigator.serviceWorker, { register: async (url: string) => { installed.push(url); return registration } })
+    vi.stubEnv("PROD", true)
+    const photo = pendingPhoto()
+    const { registerServiceWorker } = await import("@/lib/serviceWorker")
+    registerServiceWorker()
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    expect(installed).toEqual([])
+    photo.finish("load")
+    await vi.waitFor(() => expect(installed).toEqual([`${import.meta.env.BASE_URL}sw.js`]))
+    photo.remove()
+    vi.unstubAllEnvs()
   })
 })

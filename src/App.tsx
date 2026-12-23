@@ -1,35 +1,34 @@
 import { Routes, Route } from "react-router-dom"
-import { lazy, Suspense, useEffect, type ReactNode } from "react"
+import { useEffect } from "react"
 import { Layout } from "./components/Layout"
 import { HomePage } from "./pages/HomePage"
 // Kept in the main bundle: shared recipe links land here, a separate chunk would add a round trip
 import { RecipePage } from "./pages/RecipePage"
-import { runWhenIdle } from "./lib/utils"
+import { lazyPage } from "./lib/lazyPage"
+import { runInBackground } from "./lib/background"
 import { useShareableAddress } from "./lib/shareableAddress"
 import { useScrollRestoration } from "./lib/scrollRestoration"
 import { useOfflineFavorites, useReloadOnUpdate } from "./lib/serviceWorker"
 
 // Secondary pages are split out of the main bundle so the first page renders sooner.
-const loadRecipesPage = () => import("./pages/RecipesPage")
-const loadAboutPage = () => import("./pages/AboutPage")
-const loadPantryPage = () => import("./pages/PantryPage")
-const loadFavoritesPage = () => import("./pages/FavoritesPage")
-const RecipesPage = lazy(() => loadRecipesPage().then((m) => ({ default: m.RecipesPage })))
-const FavoritesPage = lazy(() => loadFavoritesPage().then((m) => ({ default: m.FavoritesPage })))
-const AboutPage = lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })))
-const PantryPage = lazy(() => loadPantryPage().then((m) => ({ default: m.PantryPage })))
+const recipesPage = lazyPage(() => import("./pages/RecipesPage").then((m) => m.RecipesPage))
+const favoritesPage = lazyPage(() => import("./pages/FavoritesPage").then((m) => m.FavoritesPage))
+const aboutPage = lazyPage(() => import("./pages/AboutPage").then((m) => m.AboutPage))
+const pantryPage = lazyPage(() => import("./pages/PantryPage").then((m) => m.PantryPage))
+
+const PAGES = new Map(Object.entries({ recipes: recipesPage, favorites: favoritesPage, about: aboutPage, pantry: pantryPage }))
+
+// The app opens on one of these pages: ask for its chunk before the first render
+const landing = /^#\/(\w+)/.exec(window.location.hash)?.[1]
+if (landing) PAGES.get(landing)?.preload().catch(() => { /* The page asks again and reports the failure */ })
 
 // Once the first page is up, fetch the other pages in the background so navigating stays instant.
 function usePrefetchPages() {
   useEffect(() => {
-    return runWhenIdle(() => {
-      for (const load of [loadRecipesPage, loadFavoritesPage, loadAboutPage, loadPantryPage]) load().catch(() => {})
+    return runInBackground(() => {
+      for (const { preload } of PAGES.values()) preload().catch(() => {})
     }, 3000)
   }, [])
-}
-
-function Page({ children }: { children: ReactNode }) {
-  return <Suspense fallback={null}>{children}</Suspense>
 }
 
 export default function App() {
@@ -43,11 +42,11 @@ export default function App() {
       <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/recipes" element={<Page><RecipesPage /></Page>} />
+        <Route path="/recipes" element={<recipesPage.Page />} />
         <Route path="/recipe/:slug" element={<RecipePage />} />
-        <Route path="/favorites" element={<Page><FavoritesPage /></Page>} />
-        <Route path="/about" element={<Page><AboutPage /></Page>} />
-        <Route path="/pantry" element={<Page><PantryPage /></Page>} />
+        <Route path="/favorites" element={<favoritesPage.Page />} />
+        <Route path="/about" element={<aboutPage.Page />} />
+        <Route path="/pantry" element={<pantryPage.Page />} />
       </Route>
     </Routes>
     </>

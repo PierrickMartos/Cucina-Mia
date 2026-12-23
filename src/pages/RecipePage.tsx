@@ -1,27 +1,49 @@
-import { useState, useEffect, useId, useRef } from "react"
-import type { KeyboardEvent as ReactKeyboardEvent } from "react"
+import { startTransition, useState, useEffect, useId, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react"
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react"
 import { createPortal } from "react-dom"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { ArrowLeft, Clock, CookingPot, ChefHat, UtensilsCrossed, Printer, Share2, Check, Volume2, VolumeX, BookOpen, Maximize2, ChevronUp, X } from "lucide-react"
-import { AnimatePresence, motion, useMotionValue, useTransform, useReducedMotion } from "motion/react"
+import { ArrowLeft, Clock, CookingPot, ChefHat, UtensilsCrossed, Printer, Share2, Check, Volume2, VolumeX, BookOpen, Maximize2, ChevronUp } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ServingsSelect } from "@/components/ServingsSelect"
 import { localizeRecipeDetail } from "@/lib/localize"
 import { useRecipe } from "@/lib/recipeData"
-import { scaleIngredient, splitQuantity } from "@/lib/scaleIngredient"
+import { scaleIngredient } from "@/lib/scaleIngredient"
 import { StepTimerButtons } from "@/components/CookingTimers"
 import { RelatedRecipes } from "@/components/RelatedRecipes"
-import { CookingMode } from "@/components/CookingMode"
+import { IndicatorSlide } from "@/components/IndicatorSlide"
+import { IngredientChecklist } from "@/components/IngredientChecklist"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { lazyPage } from "@/lib/lazyPage"
+import { runInBackground } from "@/lib/background"
 import { useWakeLock } from "@/hooks/useWakeLock"
 import { toLanguage } from "@/i18n/languages"
 import { sharePath } from "@/lib/sharePath"
 import { FavoriteButton } from "@/components/FavoriteButton"
+import { Photo } from "@/components/Photo"
 import { LoadError } from "@/components/LoadError"
 import { markViewed } from "@/lib/savedRecipes"
-import type { RecipeDetail } from "@/types/recipe"
 
 const BASE = import.meta.env.BASE_URL
+
+// Not needed before a tap: loaded in the background, or by the tap itself
+const cookingModeChunk = lazyPage(() => import("@/components/CookingMode").then((m) => m.CookingMode))
+const ingredientsSheetChunk = lazyPage(() => import("@/components/IngredientsSheet").then((m) => m.IngredientsSheet))
+
+// Upward travel (px) for a press on the ingredients handle to count as a pull
+const PULL_MIN = 20
+
+/** Calls `open` when the pointer is released further up. */
+function watchPullUp({ clientY: start, isPrimary, button }: ReactPointerEvent, open: () => void) {
+  if (!isPrimary || button !== 0) return
+  const stop = new AbortController()
+  window.addEventListener("pointerup", (e) => { stop.abort(); if (e.clientY - start < -PULL_MIN) open() }, { signal: stop.signal })
+  window.addEventListener("pointercancel", () => stop.abort(), { signal: stop.signal })
+}
+
+// Part of the Layout, which can mount in the same render as this page: read again once it is in the document
+const headerSlotElement = () => document.getElementById("header-left-slot")
+const neverChanges = () => () => {}
 
 type Tab = "ingredients" | "instructions"
 
@@ -33,97 +55,14 @@ function toIsoDuration(minutes: number) {
 const SECONDARY_ACTION =
   "items-center justify-center gap-2 rounded-full border border-border h-11 w-11 sm:h-10 sm:w-auto sm:px-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors cursor-pointer print:hidden"
 
-interface IngredientChecklistProps {
-  groups: RecipeDetail["ingredients"]
-  checked: Record<string, boolean>
-  onToggle: (key: string) => void
-  display: (item: string) => string
-  /** Unique per rendered copy: the list is shown in several places (tab, column, sheet). */
-  idPrefix: string
-}
-
-function IngredientChecklist({ groups, checked, onToggle, display, idPrefix }: IngredientChecklistProps) {
-  return (
-    <>
-    {groups.map((group, gi) => (
-      <div key={gi} className="mb-6">
-        {group.group && (
-          <h3 className="font-semibold text-xs uppercase tracking-widest text-muted-foreground mb-4">
-            {group.group}
-          </h3>
-        )}
-        <ul className="space-y-1.5">
-          {group.items.map((item, ii) => {
-            const key = `${gi}-${ii}`
-            const isChecked = !!checked[key]
-            const inputId = `${idPrefix}-${key}`
-            const [quantity, rest] = splitQuantity(display(item))
-            return (
-              <li key={key}>
-                <label
-                  htmlFor={inputId}
-                  className="flex items-center gap-4 py-2 cursor-pointer group"
-                >
-                  <input
-                    id={inputId}
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => onToggle(key)}
-                    className="sr-only peer"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className={`h-6 w-6 rounded-lg shrink-0 flex items-center justify-center transition-colors ${
-                      isChecked
-                        ? "gradient-primary"
-                        : "bg-surface-lowest shadow-[inset_0_0_0_1.5px_var(--outline-variant)] group-hover:bg-surface-high"
-                    } peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2`}
-                  >
-                    {isChecked && (
-                      <svg
-                        className="h-3.5 w-3.5 text-primary-foreground"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={3}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                    )}
-                  </div>
-                  <span
-                    className={`text-base transition-colors ${
-                      isChecked
-                        ? "line-through text-outline"
-                        : "text-foreground"
-                    }`}
-                  >
-                    {/* The quantity stands out, so the list can be scanned while weighing */}
-                    {quantity && <strong className="font-bold">{quantity}</strong>}
-                    {rest}
-                  </span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    ))}
-    </>
-  )
-}
-
 export function RecipePage() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
   const reduceMotion = useReducedMotion()
   const { recipe: rawRecipe, loading, error, retry } = useRecipe(slug)
-  const recipe = rawRecipe ? localizeRecipeDetail(rawRecipe, i18n.language) : null
+  const recipe = useMemo(() => (rawRecipe ? localizeRecipeDetail(rawRecipe, i18n.language) : null), [rawRecipe, i18n.language])
+  const headerSlot = useSyncExternalStore(neverChanges, headerSlotElement)
   const [activeTab, setActiveTab] = useState<Tab>("ingredients")
   const storageKey = `cucina-mia:checks:${slug}`
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>(() => {
@@ -144,7 +83,12 @@ export function RecipePage() {
   const [ingredientsSheetFor, setIngredientsSheetFor] = useState<string | null>(null)
   const ingredientsSheetOpen = !!slug && ingredientsSheetFor === slug && activeTab === "instructions"
   const closeIngredientsSheet = () => setIngredientsSheetFor(null)
-  const ingredientsSheetTitleId = useId()
+  // Stays mounted after the first opening, to slide out when it closes
+  const [ingredientsSheetMounted, setIngredientsSheetMounted] = useState(false)
+  const openIngredientsSheet = () => {
+    setIngredientsSheetFor(slug ?? null)
+    setIngredientsSheetMounted(true)
+  }
   const ingredientsTabId = useId()
   const instructionsTabId = useId()
   const ingredientsPanelId = useId()
@@ -172,31 +116,42 @@ export function RecipePage() {
   // Refs for each step, populated after recipe loads
   const stepRefs = useRef<(HTMLLIElement | null)[]>([])
 
-  // Parallax: track main scroll via motion value, transform to a slow Y offset
-  const scrollY = useMotionValue(0)
-  const heroY = useTransform(scrollY, (v) => (reduceMotion ? 0 : v * 0.5))
-  const heroRef = useRef<HTMLDivElement>(null)
-  const scrollElRef = useRef<Element | null>(null)
+  // The columns of large screens are hidden on phones, but printed: there, they wait until the recipe is on screen
+  const [largeScreen] = useState(() => window.matchMedia?.("(min-width: 1024px)").matches ?? true)
+  const [shownSlug, setShownSlug] = useState<string>()
+  const showColumns = largeScreen || shownSlug === rawRecipe?.slug
+  useEffect(() => startTransition(() => setShownSlug(rawRecipe?.slug)), [rawRecipe?.slug])
 
-  // Progress bar: normalized 0-1 based on scrollable height
-  const scrollProgress = useTransform(scrollY, (v) => {
-    const el = scrollElRef.current
-    if (!el) return 0
-    const max = el.scrollHeight - el.clientHeight
-    return max > 0 ? Math.min(v / max, 1) : 0
-  })
+  const tabIndicatorRef = useRef<HTMLSpanElement>(null)
+  const heroRef = useRef<HTMLImageElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const scrolledRef = useRef(false)
+  const loadedSlug = rawRecipe?.slug
 
-  useEffect(() => {
+  // The photo scrolls at half speed and the bar at the top shows the progress in the page.
+  // Written to the elements directly: a render per frame is too slow.
+  // A layout effect: it listens before useScrollRestoration (in App) scrolls the page.
+  useLayoutEffect(() => {
     const scrollEl = document.querySelector("main")
     if (!scrollEl) return
-    scrollElRef.current = scrollEl
-    function onScroll() {
-      scrollY.set(scrollEl!.scrollTop)
-      setHeaderBackVisible(scrollEl!.scrollTop > 80)
+    const follow = () => {
+      scrolledRef.current = true
+      const { scrollTop, scrollHeight, clientHeight } = scrollEl
+      const max = scrollHeight - clientHeight
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(scrollTop / max, 1) : 0})`
+      if (heroRef.current && !reduceMotion) heroRef.current.style.transform = scrollTop ? `translateY(${scrollTop * 0.5}px)` : ""
+      setHeaderBackVisible(scrollTop > 80)
     }
-    scrollEl.addEventListener("scroll", onScroll, { passive: true })
-    return () => scrollEl.removeEventListener("scroll", onScroll)
-  }, [scrollY])
+    // The page can be scrolled before the recipe replaces the loading state
+    if (scrolledRef.current) follow()
+    scrollEl.addEventListener("scroll", follow, { passive: true })
+    return () => scrollEl.removeEventListener("scroll", follow)
+  }, [loadedSlug, reduceMotion])
+
+  useEffect(() => runInBackground(() => {
+    cookingModeChunk.preload().catch(() => {})
+    ingredientsSheetChunk.preload().catch(() => {})
+  }, 3000), [])
 
   useEffect(() => {
     if (!recipe) return
@@ -243,20 +198,9 @@ export function RecipePage() {
   }, [recipe, t])
 
   // Remember the visit for the "recently viewed" row of the home page
-  const loadedSlug = rawRecipe?.slug
   useEffect(() => {
     if (loadedSlug) markViewed(loadedSlug)
   }, [loadedSlug])
-
-  // Ingredients sheet: close on Escape, focus its close button when it opens
-  const sheetCloseRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!ingredientsSheetOpen) return
-    sheetCloseRef.current?.focus()
-    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") setIngredientsSheetFor(null) }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [ingredientsSheetOpen])
 
   // Stop speech on unmount
   useEffect(() => () => { window.speechSynthesis?.cancel() }, [])
@@ -416,8 +360,6 @@ export function RecipePage() {
     )
   }
 
-  const headerSlot = document.getElementById("header-left-slot")
-
   const servings = servingsChoice && servingsChoice.slug === slug ? servingsChoice.value : recipe.servings
   const servingsFactor = servings / recipe.servings
   const setServings = (value: number) => setServingsChoice({ slug, value })
@@ -459,9 +401,10 @@ export function RecipePage() {
     <div className="pb-8">
       {/* Scroll progress bar, fixed at top of viewport, portaled to body */}
       {!reduceMotion && createPortal(
-        <motion.div
+        <div
+          ref={progressRef}
           className="fixed top-[env(safe-area-inset-top)] left-0 right-0 h-1 bg-primary z-50 origin-left print:hidden"
-          style={{ scaleX: scrollProgress }}
+          style={{ transform: "scaleX(0)" }}
         />,
         document.body
       )}
@@ -482,7 +425,7 @@ export function RecipePage() {
       )}
 
       {/* Full-width Hero Image */}
-      <div ref={heroRef} className="relative overflow-hidden aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-[50vh]">
+      <div className="relative overflow-hidden aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-[50vh]">
         {/* Back button overlaid on image */}
         <button
           onClick={() => navigate(-1)}
@@ -494,13 +437,15 @@ export function RecipePage() {
           <ArrowLeft className="h-5 w-5" />
         </button>
 
-        <motion.img
-          src={`${BASE}${recipe.images.cover}`}
-          alt={recipe.title}
-          fetchPriority="high"
-          style={{ y: heroY }}
-          className="absolute inset-0 h-[115%] w-full object-cover object-center"
-        />
+        <Photo srcSet={`${BASE}${recipe.images.cover}`}>
+          <img
+            ref={heroRef}
+            src={`${BASE}${recipe.images.cover}`}
+            alt={recipe.title}
+            fetchPriority="high"
+            className="absolute inset-0 h-[115%] w-full object-cover object-center"
+          />
+        </Photo>
         {/* Bottom gradient fade */}
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent print:hidden" />
 
@@ -519,11 +464,8 @@ export function RecipePage() {
       </div>
 
       {/* Recipe Info Card, overlaps image, settles in on mount. Same width as the content below on large screens */}
-      <motion.div
-        initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="relative -mt-16 mx-4 lg:mx-auto lg:max-w-4xl bg-background rounded-[1.5rem] pt-7 pb-6 px-6 sm:px-10 text-center shadow-lg"
+      <div
+        className={`relative -mt-16 mx-4 lg:mx-auto lg:max-w-4xl bg-background rounded-[1.5rem] pt-7 pb-6 px-6 sm:px-10 text-center shadow-lg ${reduceMotion ? "" : "recipe-card-enter"}`}
       >
         {/* Category & origin label */}
         <Link
@@ -582,7 +524,7 @@ export function RecipePage() {
               {t("cookingMode.start")}
             </button>
           )}
-          <FavoriteButton slug={recipe.slug} title={recipe.title} variant="pill" className="print:hidden" />
+          <FavoriteButton t={t} slug={recipe.slug} title={recipe.title} variant="pill" className="print:hidden" />
           <button
             type="button"
             onClick={shareRecipe}
@@ -604,7 +546,7 @@ export function RecipePage() {
         </div>
         <p role="status" className="sr-only">{linkCopied ? t("recipe.linkCopied") : ""}</p>
 
-      </motion.div>
+      </div>
 
       <div className="px-6 mt-8">
 
@@ -621,14 +563,11 @@ export function RecipePage() {
           Wrapper bleeds full-width with an opaque bg so scrolling content
           doesn't show through the pill's transparent gaps while pinned. */}
       <div className="sticky top-0 z-30 -mx-6 px-6 pt-2 pb-4 bg-surface lg:hidden print:hidden">
-      <motion.div
+      <div
         role="tablist"
         aria-label={t("recipe.sections")}
         onKeyDown={handleTabKeyDown}
-        initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.35, duration: 0.4, ease: "easeOut" }}
-        className="bg-surface-high rounded-full p-1.5 flex max-w-2xl mx-auto shadow-sm"
+        className={`bg-surface-high rounded-full p-1.5 flex max-w-2xl mx-auto shadow-sm ${reduceMotion ? "" : "tab-list-enter"}`}
       >
         <button
           type="button"
@@ -645,13 +584,7 @@ export function RecipePage() {
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          {activeTab === "ingredients" && (
-            <motion.span
-              layoutId="tab-indicator"
-              className="absolute inset-0 gradient-primary rounded-full"
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
-          )}
+          {activeTab === "ingredients" && <span ref={tabIndicatorRef} className="absolute inset-0 gradient-primary rounded-full" />}
           <span className="relative z-10">{t("recipe.ingredients")}</span>
         </button>
         <button
@@ -669,16 +602,11 @@ export function RecipePage() {
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          {activeTab === "instructions" && (
-            <motion.span
-              layoutId="tab-indicator"
-              className="absolute inset-0 gradient-primary rounded-full"
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
-          )}
+          {activeTab === "instructions" && <span ref={tabIndicatorRef} className="absolute inset-0 gradient-primary rounded-full" />}
           <span className="relative z-10">{t("recipe.instructions")}</span>
         </button>
-      </motion.div>
+        <IndicatorSlide indicator={tabIndicatorRef} />
+      </div>
       </div>
 
       {/* Tab Content, mobile only */}
@@ -762,7 +690,7 @@ export function RecipePage() {
       </div>
 
       {/* Two-column layout, large screens & landscape tablets */}
-      <div className="hidden lg:grid print:grid grid-cols-[minmax(0,300px)_1fr] gap-12 mb-8 max-w-4xl mx-auto print:grid-cols-1 print:gap-6">
+      {showColumns && <div className="hidden lg:grid print:grid grid-cols-[minmax(0,300px)_1fr] gap-12 mb-8 max-w-4xl mx-auto print:grid-cols-1 print:gap-6">
         {/* Ingredients column, pinned while the steps scroll by */}
         <section className="lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto print:static print:max-h-none print:overflow-visible">
           <div className="flex items-center justify-between mb-6">
@@ -821,7 +749,7 @@ export function RecipePage() {
             ))}
           </ol>
         </section>
-      </div>
+      </div>}
 
       {/* Tips */}
       {recipe.tips && recipe.tips.length > 0 && (
@@ -872,10 +800,10 @@ export function RecipePage() {
         <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-background border-t border-border pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] print:hidden">
           {/* Ingredients handle: tap or pull up to check quantities without leaving the steps */}
           {activeTab === "instructions" && !ingredientsSheetOpen && (
-            <motion.button
+            <button
               type="button"
-              onClick={() => setIngredientsSheetFor(slug ?? null)}
-              onPanEnd={(_, info) => { if (info.offset.y < -20) setIngredientsSheetFor(slug ?? null) }}
+              onClick={openIngredientsSheet}
+              onPointerDown={(e) => watchPullUp(e, openIngredientsSheet)}
               aria-haspopup="dialog"
               className="absolute left-1/2 -translate-x-1/2 bottom-full -mb-px touch-none inline-flex items-center gap-1.5 rounded-t-2xl border border-b-0 border-border bg-background px-4 pt-1.5 pb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors cursor-pointer"
             >
@@ -884,7 +812,7 @@ export function RecipePage() {
               {checkedCount > 0 && (
                 <span className="tabular-nums text-primary">{checkedCount}/{ingredientCount}</span>
               )}
-            </motion.button>
+            </button>
           )}
           {activeTab === "ingredients" ? (
             <div className="flex items-center justify-end py-3 px-4 pb-4">
@@ -947,7 +875,7 @@ export function RecipePage() {
       )}
 
       {cookingMode && recipe.steps.length > 0 && (
-        <CookingMode
+        <cookingModeChunk.Page
           recipe={recipe}
           step={Math.min(currentStep, recipe.steps.length - 1)}
           onStepChange={setCurrentStep}
@@ -956,65 +884,21 @@ export function RecipePage() {
           speakingStep={speakingStep}
           onSpeak={(i) => speakText(recipe.steps[i].text, i)}
           onStopSpeaking={stopSpeaking}
+          onLoadError={() => setCookingMode(false)}
         />
       )}
 
-      {/* Ingredients sheet, mobile only, opened from the step navigator */}
-      {createPortal(
-        <AnimatePresence>
-          {ingredientsSheetOpen && (
-            <div key="ingredients-sheet" className="lg:hidden fixed inset-0 z-[70] print:hidden">
-              <motion.div
-                className="absolute inset-0 bg-black/50"
-                role="presentation"
-                onClick={closeIngredientsSheet}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              />
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={ingredientsSheetTitleId}
-                className="absolute inset-x-0 bottom-0 flex max-h-[75dvh] flex-col rounded-t-3xl bg-background shadow-ambient pb-[env(safe-area-inset-bottom)]"
-                initial={reduceMotion ? { opacity: 0 } : { y: "100%" }}
-                animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
-                transition={{ type: "spring", stiffness: 400, damping: 40 }}
-              >
-                {/* Header: pull down to close */}
-                <motion.div
-                  onPanEnd={(_, info) => { if (info.offset.y > 40) closeIngredientsSheet() }}
-                  className="shrink-0 touch-none px-6 pt-3 pb-3 border-b border-border"
-                >
-                  <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 id={ingredientsSheetTitleId} className="font-headline text-xl font-bold tracking-[-0.02em] text-primary">
-                      {t("recipe.ingredients")}
-                      <span className="ml-2 text-xs font-body font-semibold text-muted-foreground tabular-nums">
-                        {checkedCount}/{ingredientCount}
-                      </span>
-                    </h2>
-                    <button
-                      ref={sheetCloseRef}
-                      type="button"
-                      onClick={closeIngredientsSheet}
-                      aria-label={t("common.close")}
-                      className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-high text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </motion.div>
-                <div className="overflow-y-auto overscroll-contain px-6 pt-4 pb-8">
-                  {scaledNote(false)}
-                  <IngredientChecklist groups={recipe.ingredients} checked={checkedIngredients} onToggle={toggleIngredient} display={displayIngredient} idPrefix={`${checkboxIdBase}-sheet`} />
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>,
-        document.body
+      {ingredientsSheetMounted && (
+        <ingredientsSheetChunk.Page
+          open={ingredientsSheetOpen}
+          onClose={closeIngredientsSheet}
+          checkedCount={checkedCount}
+          ingredientCount={ingredientCount}
+          onLoadError={() => { closeIngredientsSheet(); setIngredientsSheetMounted(false) }}
+        >
+          {scaledNote(false)}
+          <IngredientChecklist groups={recipe.ingredients} checked={checkedIngredients} onToggle={toggleIngredient} display={displayIngredient} idPrefix={`${checkboxIdBase}-sheet`} />
+        </ingredientsSheetChunk.Page>
       )}
     </div>
   )

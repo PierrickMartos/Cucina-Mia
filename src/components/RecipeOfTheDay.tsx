@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { localizeRecipeSummary } from "@/lib/localize"
+import { avifSrcSet } from "@/lib/photo"
 import { prefetchRecipe } from "@/lib/recipeData"
 import { recipeOfTheDay } from "@/lib/recipeOfTheDay"
 import type { RecipeSummary } from "@/types/recipe"
@@ -17,6 +18,10 @@ export function RecipeOfTheDay({ recipes }: { recipes: RecipeSummary[] }) {
   }, [recipes, i18n.language])
 
   if (!recipe) return null
+  const cover = `${BASE}${recipe.images.cover}`
+  const web = `${BASE}${recipe.images.web}`
+  const coverAvif = avifSrcSet(cover)
+  const webAvif = avifSrcSet(web)
 
   return (
     <section aria-labelledby="recipe-of-the-day-title" className="mb-6">
@@ -30,9 +35,11 @@ export function RecipeOfTheDay({ recipes }: { recipes: RecipeSummary[] }) {
         <article className="relative h-64 sm:h-80 lg:h-[26rem] overflow-hidden rounded-[1.5rem] editorial-grain">
           <picture>
             {/* The small photo is enough on phones; wide screens get the full-size cover */}
-            <source media="(min-width: 640px)" srcSet={`${BASE}${recipe.images.cover}`} />
+            {coverAvif && <source media="(min-width: 640px)" type="image/avif" srcSet={coverAvif} />}
+            <source media="(min-width: 640px)" srcSet={cover} />
+            {webAvif && <source type="image/avif" srcSet={webAvif} />}
             <img
-              src={`${BASE}${recipe.images.web}`}
+              src={web}
               alt=""
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               // Largest image of the first screen: load it first
