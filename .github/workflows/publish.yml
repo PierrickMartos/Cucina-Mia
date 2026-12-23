@@ -26,8 +26,29 @@ jobs:
       url: ${{ steps.site.outputs.url }}
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       PREVIEW_PR: ${{ inputs.preview_pr }}
     steps:
+      # Needs no file of the repository: it runs while the site builds
+      - name: Get the previous publication
+        id: previous
+        background: true
+        env:
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          open=$(gh pr list --state open --limit 100 --json number --jq 'map(.number) | join(" ")')
+          echo "OPEN_PRS=$open" >> "$GITHUB_ENV"
+          # Production replaces everything but the previews of open pull requests
+          if [ -z "$PREVIEW_PR$open" ]; then exit; fi
+          # A fork can run a workflow here and name its artifact as it likes: only the ones of this repository count
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq "
+            [.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $REPOSITORY_ID)]
+            | sort_by(.created_at) | last | .id // empty")
+          if [ -z "$id" ]; then exit; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
+          unzip -p "$RUNNER_TEMP/previous.zip" artifact.tar > "$RUNNER_TEMP/previous.tar"
+          echo "PREVIOUS_SITE=$RUNNER_TEMP/previous.tar" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
         with:
           # The recipe sources (scans, PDF) are a third of the files, and the site does not use them
@@ -69,23 +90,6 @@ jobs:
               key: generated-${{ steps.site.outputs.content }}
               restore-keys: generated-
 
-          - name: Get the previous publication
-            env:
-              REPOSITORY_ID: ${{ github.repository_id }}
-            run: |
-              open=$(gh pr list --state open --limit 100 --json number --jq 'map(.number) | join(" ")')
-              echo "OPEN_PRS=$open" >> "$GITHUB_ENV"
-              # Production replaces everything but the previews of open pull requests
-              if [ -z "$PREVIEW_PR$open" ]; then exit; fi
-              # A fork can run a workflow here and name its artifact as it likes: only the ones of this repository count
-              id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq "
-                [.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $REPOSITORY_ID)]
-                | sort_by(.created_at) | last | .id // empty")
-              if [ -z "$id" ]; then exit; fi
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
-              unzip -p "$RUNNER_TEMP/previous.zip" artifact.tar > "$RUNNER_TEMP/previous.tar"
-              echo "PREVIOUS_SITE=$RUNNER_TEMP/previous.tar" >> "$GITHUB_ENV"
-
       # Only a new or changed recipe needs the model
       - name: Cache embedding model
         if: steps.generated.outputs.cache-hit != 'true'
@@ -97,10 +101,12 @@ jobs:
       - name: Build search documents
         run: node scripts/build-search-index.mjs
 
-      - parallel:
-          - name: Check types
-            run: node_modules/.bin/tsc -b
+      - name: Check types
+        id: types
+        background: true
+        run: node_modules/.bin/tsc -b
 
+      - parallel:
           - name: Build
             run: node_modules/.bin/vite build
             env:
@@ -111,10 +117,17 @@ jobs:
             run: npm run build:embeddings
             continue-on-error: true
 
+      - name: Wait for the previous publication
+        wait: previous
+
       - name: Compose the site
         run: |
           if [ -f public/data/search/embeddings.json ]; then cp public/data/search/embeddings.json dist/data/search/; fi
           bash scripts/compose-site.sh dist "$RUNNER_TEMP/artifact.tar"
+
+      # Before the upload: the next publication starts from the uploaded archive
+      - name: Wait for the type check
+        wait: types
 
       - name: Upload the site
         uses: actions/upload-artifact@v4
