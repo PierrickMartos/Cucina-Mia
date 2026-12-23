@@ -15491,7 +15491,7 @@
   {
     "slug": "foie-gras-de-canard-cuit-a-la-mode-vigneronne",
     "title": "Foie gras de canard cuit à la mode vigneronne",
-    "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin blanc, pressé puis servi en fines tranches avec des noix confites.",
+    "description": "Un foie gras de canard mariné à l'Armagnac, cuit par une marinade bouillante au vin rouge, pressé puis servi en fines tranches avec des noix confites.",
     "images": {
       "cover": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/cover.webp",
       "web": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/web.webp"
@@ -15522,7 +15522,7 @@
     "translations": {
       "en": {
         "title": "Winemaker-style cooked duck foie gras",
-        "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling white wine marinade over it, pressed, then served in thin slices with candied walnuts.",
+        "description": "Duck foie gras marinated in Armagnac, cooked by pouring a boiling red wine marinade over it, pressed, then served in thin slices with candied walnuts.",
         "tags": [
           "foie-gras",
           "duck",
@@ -15539,7 +15539,7 @@
       },
       "it": {
         "title": "Foie gras d'anatra cotto alla vignaiola",
-        "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino bianco, pressato e poi servito a fette sottili con noci candite.",
+        "description": "Un foie gras d'anatra marinato all'Armagnac, cotto versandoci sopra una marinata bollente al vino rosso, pressato e poi servito a fette sottili con noci candite.",
         "tags": [
           "foie-gras",
           "anatra",
@@ -15556,7 +15556,7 @@
       }
     },
     "stepCount": 9,
-    "ingredientCount": 10
+    "ingredientCount": 11
   },
   {
     "slug": "fondant-de-foie-de-volaille",
