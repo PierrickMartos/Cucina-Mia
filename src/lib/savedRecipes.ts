@@ -8,6 +8,8 @@ interface SlugList {
   get(): string[]
   set(slugs: string[]): void
   use(): string[]
+  /** Renders again only when this slug enters or leaves the list. */
+  useIncludes(slug: string): boolean
 }
 
 function createSlugList(key: string, max = Infinity): SlugList {
@@ -51,13 +53,19 @@ function createSlugList(key: string, max = Infinity): SlugList {
   }
 
   const get = () => slugs
-  return { get, set, use: () => useSyncExternalStore(subscribe, get, get) }
+  return {
+    get,
+    set,
+    use: () => useSyncExternalStore(subscribe, get, get),
+    useIncludes: (slug) => useSyncExternalStore(subscribe, () => slugs.includes(slug)),
+  }
 }
 
 const favorites = createSlugList("cucina-mia:favorites")
 const recent = createSlugList("cucina-mia:recent", 8)
 
 export const useFavorites = favorites.use
+export const useIsFavorite = favorites.useIncludes
 export const useRecentlyViewed = recent.use
 
 export function isFavorite(slug: string) {

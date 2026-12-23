@@ -40,9 +40,36 @@ const FIELD_WEIGHTS: Record<SearchField, number> = {
 const PREFIX_FACTOR = 0.75
 const FUZZY_FACTOR = [1, 0.6, 0.4]
 
+/** Where a term appears. The three lists are parallel, in increasing docIndex order. */
+interface Posting {
+  docs: number[]
+  /** Accumulated field weights. */
+  weights: number[]
+  /** The term is outside the description. */
+  strong: boolean[]
+  hasStrong: boolean
+  /** The last field added to this term, see fieldCount. */
+  lastField: number
+}
+
 interface Match {
   termIndex: number
   factor: number
+}
+
+const compoundTags = new Map<string, string>()
+
+/**
+ * Compound tags are also indexed as one word, so "sans sucre" means the sans-sucre tag and not
+ * "any sans-xxx tag + sugar in the ingredients".
+ */
+function compoundTag(tag: string): string {
+  let compound = compoundTags.get(tag)
+  if (compound === undefined) {
+    compound = stem(normalize(tag).replace(/ /g, ""))
+    compoundTags.set(tag, compound)
+  }
+  return compound
 }
 
 export class LexicalIndex {
@@ -50,10 +77,10 @@ export class LexicalIndex {
   private titleWords = new Set<string>()
   private terms: string[] = []
   private termIds = new Map<string, number>()
-  /** termId -> (docIndex -> accumulated field weight) */
-  private postings: Map<number, number>[] = []
-  /** termId -> docs having the term outside the description (used for exclusions) */
-  private strong: Set<number>[] = []
+  /** termId -> the documents having the term */
+  private postings: Posting[] = []
+  /** Numbers each field of each document, to add a repeated word only once. */
+  private fieldCount = 0
   /** docIndex -> the words of each title (one set per language) */
   private titles: Set<string>[][] = []
 
@@ -62,38 +89,46 @@ export class LexicalIndex {
 
   constructor(documents: SearchDocument[], aliases: Map<string, string[]> = new Map()) {
     this.aliases = aliases
-    documents.forEach((doc, docIndex) => {
-      this.slugs.push(doc.slug)
-      for (const title of doc.fields.title ?? []) {
-        for (const word of normalize(title).split(" ")) this.titleWords.add(word)
+    documents.forEach((doc) => this.add(doc))
+  }
+
+  add(doc: SearchDocument) {
+    const docIndex = this.slugs.length
+    this.slugs.push(doc.slug)
+    const titles = doc.fields.title ?? []
+    for (const title of titles) {
+      for (const word of normalize(title).split(" ")) this.titleWords.add(word)
+    }
+    this.titles.push(titles.map((title) => new Set(tokenize(title))))
+    for (const field of Object.keys(FIELD_WEIGHTS) as SearchField[]) {
+      this.fieldCount++
+      for (const text of doc.fields[field] ?? []) {
+        for (const token of tokenize(text)) this.addToken(token, docIndex, field)
+        if (field === "tags") this.addToken(compoundTag(text), docIndex, field)
       }
-      this.titles.push((doc.fields.title ?? []).map((title) => new Set(tokenize(title))))
-      const weights = new Map<string, number>()
-      const strong = new Set<string>()
-      for (const field of Object.keys(FIELD_WEIGHTS) as SearchField[]) {
-        const texts = doc.fields[field] ?? []
-        const tokens = new Set(texts.flatMap(tokenize))
-        // Compound tags are also indexed as one word, so "sans sucre" means the sans-sucre tag and not
-        // "any sans-xxx tag + sugar in the ingredients".
-        if (field === "tags") texts.forEach((tag) => tokens.add(stem(normalize(tag).replace(/ /g, ""))))
-        for (const token of tokens) {
-          weights.set(token, (weights.get(token) ?? 0) + FIELD_WEIGHTS[field])
-          if (field !== "description") strong.add(token)
-        }
-      }
-      for (const [token, weight] of weights) {
-        let id = this.termIds.get(token)
-        if (id === undefined) {
-          id = this.terms.length
-          this.terms.push(token)
-          this.termIds.set(token, id)
-          this.postings.push(new Map())
-          this.strong.push(new Set())
-        }
-        this.postings[id].set(docIndex, weight)
-        if (strong.has(token)) this.strong[id].add(docIndex)
-      }
-    })
+    }
+  }
+
+  private addToken(token: string, docIndex: number, field: SearchField) {
+    let id = this.termIds.get(token)
+    if (id === undefined) {
+      id = this.terms.length
+      this.terms.push(token)
+      this.termIds.set(token, id)
+      this.postings.push({ docs: [], weights: [], strong: [], hasStrong: false, lastField: 0 })
+    }
+    const posting = this.postings[id]
+    // A field counts once, however many times it repeats the word.
+    if (posting.lastField === this.fieldCount) return
+    posting.lastField = this.fieldCount
+    let last = posting.docs.length - 1
+    if (posting.docs[last] !== docIndex) {
+      last = posting.docs.push(docIndex) - 1
+      posting.weights.push(0)
+      posting.strong.push(false)
+    }
+    posting.weights[last] += FIELD_WEIGHTS[field]
+    if (field !== "description") posting.strong[last] = posting.hasStrong = true
   }
 
   search(query: ParsedQuery): LexicalResult {
@@ -101,7 +136,9 @@ export class LexicalIndex {
     for (const term of query.exclude) {
       for (const candidate of term.stems) {
         const id = this.termIds.get(candidate)
-        if (id !== undefined) this.strong[id].forEach((docIndex) => excluded.add(this.slugs[docIndex]))
+        if (id === undefined) continue
+        const { docs, strong } = this.postings[id]
+        docs.forEach((docIndex, i) => strong[i] && excluded.add(this.slugs[docIndex]))
       }
     }
     if (query.terms.length === 0) return { hits: [], termCount: 0, excluded, related: new Set() }
@@ -115,28 +152,31 @@ export class LexicalIndex {
       // Only words that characterise a recipe (title, tags, category, ingredients) are required. A word only
       // reached through a typo, or only found in descriptions ("dinner", "soirée"), just boosts the ranking:
       // it must not restrict "quick vegetarian dinner" to the one recipe whose description says "dinner".
-      const characteristic = matches.some((m) => this.strong[m.termIndex].size > 0)
+      const characteristic = matches.some((m) => this.postings[m.termIndex].hasStrong)
       const required = query.terms.length === 1 || (confident && characteristic)
       if (required && matches.length > 0) requiredCount++
-      const perDoc = new Map<number, { score: number; exact: boolean; strong: boolean }>()
+      const scores = new Float64Array(n)
+      const exacts = new Uint8Array(n)
+      const strongs = new Uint8Array(n)
       for (const { termIndex, factor } of matches) {
-        const posting = this.postings[termIndex]
-        const idf = Math.log(1 + n / posting.size)
-        for (const [docIndex, weight] of posting) {
-          const score = factor * idf * weight
-          const current = perDoc.get(docIndex) ?? { score: 0, exact: false, strong: false }
-          current.score = Math.max(current.score, score)
-          current.exact ||= factor === 1
-          current.strong ||= this.strong[termIndex].has(docIndex)
-          perDoc.set(docIndex, current)
+        const { docs, weights, strong } = this.postings[termIndex]
+        const idf = Math.log(1 + n / docs.length)
+        for (let i = 0; i < docs.length; i++) {
+          const docIndex = docs[i]
+          const score = factor * idf * weights[i]
+          if (score > scores[docIndex]) scores[docIndex] = score
+          if (factor === 1) exacts[docIndex] = 1
+          if (strong[i]) strongs[docIndex] = 1
         }
       }
-      for (const [docIndex, { score, exact, strong }] of perDoc) {
+      for (let docIndex = 0; docIndex < n; docIndex++) {
+        // A matching document always has a positive score.
+        if (scores[docIndex] === 0) continue
         const entry = docScores.get(docIndex) ?? { score: 0, matched: 0, exact: 0 }
-        entry.score += score
+        entry.score += scores[docIndex]
         // "dessert" is satisfied by a dessert, not by a main course whose description suggests one.
-        if (required && (strong || !characteristic)) entry.matched += 1
-        if (exact) entry.exact += 1
+        if (required && (strongs[docIndex] || !characteristic)) entry.matched += 1
+        if (exacts[docIndex]) entry.exact += 1
         docScores.set(docIndex, entry)
       }
     }
@@ -160,7 +200,8 @@ export class LexicalIndex {
         Number(b.title) - Number(a.title) ||
         Number(b.exact) - Number(a.exact) ||
         b.score - a.score ||
-        a.slug.localeCompare(b.slug)
+        // Slugs are plain ASCII: localeCompare gives the same order, but its first use is slow on a phone.
+        (a.slug < b.slug ? -1 : 1)
     )
     return { hits, termCount: query.terms.length, excluded, related }
   }

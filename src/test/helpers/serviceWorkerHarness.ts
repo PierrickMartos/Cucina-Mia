@@ -10,6 +10,10 @@ const withoutSearch = (url: string) => url.split("?")[0]
 // Minimal in-memory Cache Storage: the browser API the worker talks to
 class FakeCache {
   entries = new Map<string, Response>()
+  private deployed: Record<string, string>
+  constructor(deployed: Record<string, string>) {
+    this.deployed = deployed
+  }
   async match(request: Request | string, options?: { ignoreSearch?: boolean }) {
     const key = keyOf(request)
     if (!options?.ignoreSearch) return this.entries.get(key)?.clone()
@@ -30,14 +34,19 @@ class FakeCache {
     return [...this.entries.keys()].map((url) => new Request(url))
   }
   async addAll(requests: Request[]) {
-    for (const request of requests) this.entries.set(keyOf(request), new Response(`precached ${request.url}`))
+    for (const request of requests) {
+      const path = new URL(request.url).pathname.slice(BASE.length)
+      this.entries.set(keyOf(request), new Response(this.deployed[path] ?? `precached ${request.url}`))
+    }
   }
 }
 
 export class FakeCacheStorage {
   stores = new Map<string, FakeCache>()
+  /** What the server sends to an install: path to body. */
+  deployed: Record<string, string> = {}
   async open(name: string) {
-    if (!this.stores.has(name)) this.stores.set(name, new FakeCache())
+    if (!this.stores.has(name)) this.stores.set(name, new FakeCache(this.deployed))
     return this.stores.get(name)!
   }
   async keys() {
@@ -64,12 +73,15 @@ interface Build {
 /** Loads the real worker script with a fake `self`, Cache Storage and network. */
 export function loadServiceWorker(build: Build, caches: FakeCacheStorage, fetch: (request: Request, init?: RequestInit) => Promise<Response>) {
   const listeners = new Map<string, (event: unknown) => void>()
+  const messages: unknown[] = []
+  const background: Promise<unknown>[] = []
+  const page = { postMessage: (message: unknown) => messages.push(message) }
   const self = {
     __BUILD__: { base: BASE, precache: [], media: {}, ...build },
     location: new URL(`${BASE}sw.js`, ORIGIN),
     addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, listener),
     skipWaiting: () => Promise.resolve(),
-    clients: { claim: () => Promise.resolve() },
+    clients: { claim: () => Promise.resolve(), matchAll: async () => [page] },
   }
   const source = readFileSync(path.resolve(__dirname, "../../../scripts/service-worker.js"), "utf8")
   // A worker resolves relative URLs against its own address, Node does not
@@ -87,13 +99,25 @@ export function loadServiceWorker(build: Build, caches: FakeCacheStorage, fetch:
   }
 
   return {
+    /** What the worker told the open pages. */
+    messages,
+    /** Resolves once the work the worker does after its answers is done. */
+    async settled() {
+      for (const work of background) await work
+    },
     install: () => lifecycle("install"),
     activate: () => lifecycle("activate"),
     /** Resolves to the response the worker gives, or undefined when it lets the browser handle the request. */
-    async request(pathname: string) {
+    async request(pathname: string, init?: RequestInit) {
       let response: Promise<Response> | undefined
-      const request = new Request(new URL(pathname, ORIGIN))
-      listeners.get("fetch")!({ request, respondWith: (promise: Promise<Response>) => { response = promise } })
+      const request = new Request(new URL(pathname, ORIGIN), init?.mode === "navigate" ? undefined : init)
+      // Node refuses to build a navigation request
+      if (init?.mode === "navigate") Object.defineProperty(request, "mode", { value: "navigate" })
+      listeners.get("fetch")!({
+        request,
+        respondWith: (promise: Promise<Response>) => { response = promise },
+        waitUntil: (promise: Promise<unknown>) => { background.push(promise) },
+      })
       return response
     },
   }

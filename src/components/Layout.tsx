@@ -1,12 +1,13 @@
 import { Outlet, Link, useLocation } from "react-router-dom"
 import { Home, BookOpen, Heart, PlusCircle, Info, WifiOff } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { motion, useReducedMotion } from "motion/react"
 import { useState, useRef, useEffect, useId } from "react"
 import { preloadMammaMia, sayMammaMia } from "@/lib/mammaMia"
-import { runWhenIdle } from "@/lib/utils"
+import { runInBackground } from "@/lib/background"
 import { TimerTray } from "@/components/CookingTimers"
 import { InstallBanner } from "@/components/InstallBanner"
+import { IndicatorSlide } from "@/components/IndicatorSlide"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { LANG_STORAGE_KEY } from "@/i18n/languages"
 import { useOnline } from "@/lib/serviceWorker"
 
@@ -93,9 +94,10 @@ export function Layout() {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
   const online = useOnline()
+  const navIndicatorRef = useRef<HTMLSpanElement>(null)
 
   // Not needed for the first paint: wait until the page has settled
-  useEffect(() => runWhenIdle(preloadMammaMia, 5000), [])
+  useEffect(() => runInBackground(preloadMammaMia, 5000), [])
 
   const navItems = [
     { to: "/", icon: Home, label: t("nav.home") },
@@ -125,15 +127,12 @@ export function Layout() {
         {/* Holds the recipe page's back button: left of the centred logo on small screens, after the logo on large ones */}
         <div id="header-left-slot" className="w-24 shrink-0 lg:order-2 lg:w-auto" />
         <Link to="/" onClick={sayMammaMia} className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 lg:order-1">
-          <motion.h1
+          <h1
             key={pathname}
-            className="text-3xl font-headline text-primary font-bold whitespace-nowrap"
-            initial={reduceMotion ? { opacity: 1, letterSpacing: "-0.05em" } : { opacity: 0, letterSpacing: "-0.2em" }}
-            animate={{ opacity: 1, letterSpacing: "-0.05em" }}
-            transition={{ duration: 0.9, ease: [0.25, 0.1, 0.25, 1] }}
+            className={`text-3xl font-headline text-primary font-bold tracking-[-0.05em] whitespace-nowrap ${reduceMotion ? "" : "logo-enter"}`}
           >
             CUCINA MIA
-          </motion.h1>
+          </h1>
         </Link>
         {/* Large screens: the navigation lives in the top bar instead of the bottom tab bar */}
         <div className="hidden lg:flex lg:order-3 ml-auto items-center gap-1">
@@ -176,14 +175,9 @@ export function Layout() {
 
       {/* Main Content */}
       <main id="main-content" tabIndex={-1} className="focus:outline-none flex-1 overflow-y-auto overflow-x-hidden">
-        <motion.div
-          key={pathname}
-          initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-        >
+        <div key={pathname} className={reduceMotion ? undefined : "page-enter"}>
           <Outlet />
-        </motion.div>
+        </div>
       </main>
 
       <TimerTray />
@@ -204,13 +198,7 @@ export function Layout() {
                   : "relative flex flex-col items-center justify-center text-outline px-1 sm:px-5 py-1 hover:text-primary transition-colors"
               }
             >
-              {active && (
-                <motion.span
-                  layoutId="nav-indicator"
-                  className="absolute inset-0 gradient-primary rounded-xl"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
+              {active && <span ref={navIndicatorRef} className="absolute inset-0 gradient-primary rounded-xl" />}
               <Icon className="relative z-10 h-5 w-5" strokeWidth={active ? 2.5 : 2} />
               <span className="relative z-10 text-xs uppercase tracking-wider whitespace-nowrap font-semibold mt-0.5">
                 {label}
@@ -218,6 +206,7 @@ export function Layout() {
             </Link>
           )
         })}
+        <IndicatorSlide indicator={navIndicatorRef} />
         <a
           href={addRecipeUrl}
           target="_blank"

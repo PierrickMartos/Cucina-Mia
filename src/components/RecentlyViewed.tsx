@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import { Photo } from "@/components/Photo"
 import { localizeRecipeSummary } from "@/lib/localize"
 import { prefetchRecipe } from "@/lib/recipeData"
 import { clearRecentlyViewed, useRecentlyViewed } from "@/lib/savedRecipes"
@@ -48,13 +49,15 @@ export function RecentlyViewed({ recipes }: { recipes: RecipeSummary[] }) {
               className="group block"
             >
               <div className="aspect-square overflow-hidden rounded-2xl editorial-grain relative">
-                <img
-                  src={`${BASE}${recipe.images.web}`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                <Photo srcSet={`${BASE}${recipe.images.web}`}>
+                  <img
+                    src={`${BASE}${recipe.images.web}`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </Photo>
               </div>
               <p className="mt-2 text-sm font-semibold leading-tight line-clamp-2 text-foreground group-hover:text-primary transition-colors">
                 {recipe.title}

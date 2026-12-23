@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
+import { flushSync } from "react-dom"
+import { createRoot, type Root } from "react-dom/client"
 import { MemoryRouter } from "react-router-dom"
-import { describe, it, expect } from "vitest"
+import { afterEach, beforeEach, describe, it, expect } from "vitest"
 import { RecipeGrid } from "@/components/RecipeGrid"
 import type { RecipeSummary } from "@/types/recipe"
 
@@ -64,5 +66,66 @@ describe("RecipeGrid", () => {
     expect(carbonaraLink).toHaveAttribute("href", "/recipe/pasta-carbonara")
     const tiramisuLink = screen.getByText("Tiramisù Classico").closest("a")
     expect(tiramisuLink).toHaveAttribute("href", "/recipe/tiramisu")
+  })
+})
+
+// Rendered without act(), which would hide the first commit by running all the background work
+describe("RecipeGrid with a long list", () => {
+  const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  const longList: RecipeSummary[] = Array.from({ length: 100 }, (_, i) => ({ ...mockRecipes[0], slug: `recipe-${i}`, title: `Recipe ${i}` }))
+  let host: HTMLElement
+  let root: Root
+
+  beforeEach(() => {
+    environment.IS_REACT_ACT_ENVIRONMENT = false
+    host = document.body.appendChild(document.createElement("div"))
+    root = createRoot(host)
+  })
+  afterEach(() => {
+    flushSync(() => root.unmount())
+    host.remove()
+    environment.IS_REACT_ACT_ENVIRONMENT = true
+  })
+
+  const show = (recipes: RecipeSummary[]) =>
+    flushSync(() => root.render(<MemoryRouter><RecipeGrid recipes={recipes} /></MemoryRouter>))
+  const titles = () => [...host.querySelectorAll("h3")].map((h) => h.textContent)
+  const titlesOf = (recipes: RecipeSummary[]) => recipes.map((r) => r.title)
+
+  it("shows the first screen of cards at once, then all the others", async () => {
+    show(longList)
+    const first = titles()
+    expect(first.length).toBeGreaterThanOrEqual(24)
+    expect(first.length).toBeLessThan(longList.length)
+    expect(first).toEqual(titlesOf(longList).slice(0, first.length))
+    await waitFor(() => expect(titles()).toEqual(titlesOf(longList)))
+  })
+
+  it("shows the new first cards at once when the order changes, and ends with the full list in order", async () => {
+    show(longList)
+    await waitFor(() => expect(titles()).toHaveLength(longList.length))
+    const reversed = [...longList].reverse()
+    show(reversed)
+    expect(titles().length).toBeGreaterThanOrEqual(24)
+    expect(titles()).toEqual(titlesOf(reversed).slice(0, titles().length))
+    await waitFor(() => expect(titles()).toEqual(titlesOf(reversed)))
+  })
+
+  it("restarts from the new order when it changes before all the cards are there", async () => {
+    show(longList)
+    const reversed = [...longList].reverse()
+    show(reversed)
+    expect(titles()).toEqual(titlesOf(reversed).slice(0, titles().length))
+    await waitFor(() => expect(titles()).toEqual(titlesOf(reversed)))
+  })
+
+  it("never keeps cards of the previous list when a shorter one replaces it", async () => {
+    show(longList)
+    const shorter = longList.slice(40, 70)
+    show(shorter)
+    expect(titles()).toEqual(titlesOf(shorter).slice(0, titles().length))
+    await waitFor(() => expect(titles()).toEqual(titlesOf(shorter)))
+    show(longList.slice(5, 8))
+    expect(titles()).toEqual(["Recipe 5", "Recipe 6", "Recipe 7"])
   })
 })

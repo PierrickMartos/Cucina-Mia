@@ -13,6 +13,9 @@ const PUBLIC_PRECACHE = [
   "favicon-192x192.png",
   "apple-touch-icon.png",
   "data/recipes/index.json",
+  "data/recipes-index/fr.json",
+  "data/recipes-index/en.json",
+  "data/recipes-index/it.json",
   "images/empty-state.webp",
 ]
 
@@ -47,31 +50,37 @@ export function serviceWorker(): Plugin {
       base = config.base
       publicDir = config.publicDir
     },
-    generateBundle(_, bundle) {
-      const built = Object.values(bundle)
-        .filter((file) => {
-          if (SKIPPED_FILES.some((pattern) => pattern.test(file.fileName))) return false
-          const size = file.type === "chunk" ? Buffer.byteLength(file.code) : Buffer.byteLength(file.source)
-          return size <= MAX_PRECACHED_FILE_BYTES
+    generateBundle: {
+      // After Vite wrote index.html
+      order: "post",
+      handler(_, bundle) {
+        const built = Object.values(bundle)
+          .filter((file) => {
+            if (SKIPPED_FILES.some((pattern) => pattern.test(file.fileName))) return false
+            const size = file.type === "chunk" ? Buffer.byteLength(file.code) : Buffer.byteLength(file.source)
+            return size <= MAX_PRECACHED_FILE_BYTES
+          })
+          .map((file) => file.fileName)
+          .sort()
+        const precache = [...PUBLIC_PRECACHE.filter((p) => p === "" || existsSync(path.join(publicDir, p))), ...built]
+
+        const template = readFileSync(path.resolve(__dirname, "service-worker.js"), "utf8")
+        const media = Object.fromEntries(
+          MEDIA_DIRS.flatMap((dir) => filesIn(publicDir, dir)).filter((file) => !isSource(file)).map((file) => [file, contentHash(path.join(publicDir, file))])
+        )
+        const page = bundle["index.html"]
+        if (page?.type !== "asset") throw new Error("index.html is missing from the build")
+        // A new version whenever the page, the bundle, a recipe, a photo or the worker itself changes: open pages then reload
+        const hash = createHash("sha256").update(template).update(precache.join("\n")).update(JSON.stringify(media)).update(page.source)
+        for (const file of ["data/recipes", "data/recipes-index"].flatMap((dir) => filesIn(publicDir, dir))) hash.update(readFileSync(path.join(publicDir, file)))
+        const version = hash.digest("hex").slice(0, 12)
+
+        this.emitFile({
+          type: "asset",
+          fileName: "sw.js",
+          source: `self.__BUILD__ = ${JSON.stringify({ version, base, precache, media })};\n${template}`,
         })
-        .map((file) => file.fileName)
-        .sort()
-      const precache = [...PUBLIC_PRECACHE.filter((p) => p === "" || existsSync(path.join(publicDir, p))), ...built]
-
-      const template = readFileSync(path.resolve(__dirname, "service-worker.js"), "utf8")
-      const media = Object.fromEntries(
-        MEDIA_DIRS.flatMap((dir) => filesIn(publicDir, dir)).filter((file) => !isSource(file)).map((file) => [file, contentHash(path.join(publicDir, file))])
-      )
-      // A new version whenever the bundle, a recipe, a photo or the worker itself changes: open pages then reload
-      const hash = createHash("sha256").update(template).update(precache.join("\n")).update(JSON.stringify(media))
-      for (const file of filesIn(publicDir, "data/recipes")) hash.update(readFileSync(path.join(publicDir, file)))
-      const version = hash.digest("hex").slice(0, 12)
-
-      this.emitFile({
-        type: "asset",
-        fileName: "sw.js",
-        source: `self.__BUILD__ = ${JSON.stringify({ version, base, precache, media })};\n${template}`,
-      })
+      },
     },
   }
 }

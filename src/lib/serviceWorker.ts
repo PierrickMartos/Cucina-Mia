@@ -1,8 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react"
 import { loadRecipe, loadRecipeIndex } from "@/lib/recipeData"
+import { preloadPhoto } from "@/lib/photo"
 import { useFavorites } from "@/lib/savedRecipes"
 import { useLocation } from "react-router-dom"
-import { runWhenIdle } from "@/lib/utils"
+import { afterPhotos, runInBackground } from "@/lib/background"
 
 const BASE = import.meta.env.BASE_URL
 
@@ -10,10 +11,19 @@ const BASE = import.meta.env.BASE_URL
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return
   const register = () => {
-    navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).then(watchForUpdates).catch(() => { /* Unsupported or blocked */ })
+    navigator.serviceWorker
+      .register(`${BASE}sw.js`, { scope: BASE })
+      .then((registration) => {
+        watchForUpdates(registration)
+        // The page comes from the cache, and the browser can wait a long time before it checks by itself
+        if (navigator.serviceWorker.controller) return registration.update()
+      })
+      .catch(() => { /* Unsupported, blocked or offline */ })
   }
-  if (document.readyState === "complete") register()
-  else window.addEventListener("load", register, { once: true })
+  // The install downloads the whole app shell again
+  const start = () => { afterPhotos(register) }
+  if (document.readyState === "complete") start()
+  else window.addEventListener("load", start, { once: true })
 }
 
 let updateReady = false
@@ -60,7 +70,7 @@ export function useOfflineFavorites() {
   useEffect(() => {
     const missing = favorites.filter((slug) => !warmed.has(slug))
     if (missing.length === 0 || !navigator.serviceWorker?.controller || saveData()) return
-    return runWhenIdle(() => {
+    return runInBackground(() => {
       loadRecipeIndex()
         .then((recipes) => {
           const bySlug = new Map(recipes.map((r) => [r.slug, r]))
@@ -69,7 +79,7 @@ export function useOfflineFavorites() {
             if (!recipe || warmed.has(slug)) continue
             warmed.add(slug)
             loadRecipe(slug).catch(() => warmed.delete(slug))
-            fetch(`${BASE}${recipe.images.cover}`).catch(() => {})
+            preloadPhoto(`${BASE}${recipe.images.cover}`)
           }
         })
         .catch(() => {})

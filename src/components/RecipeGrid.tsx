@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from "react"
-import { useReducedMotion } from "motion/react"
+import { memo, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { useLocation } from "react-router-dom"
 import { RecipeCard } from "@/components/RecipeCard"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { savedScrollTop, scroller } from "@/lib/scrollRestoration"
 import type { RecipeSummary } from "@/types/recipe"
 
 const STAGGER_MS = 60
 const MAX_STAGGER_MS = 300
+
+// Fills a tall desktop screen (4 columns), or three phone screens (1 column)
+const firstCards = () => (window.innerWidth < 640 ? 8 : 24)
+const BATCH_CARDS = 36
+// Within this scroll distance, the first cards still fill the screen
+const NEAR_TOP_PX = 600
 
 export function RecipesNotFound() {
   const { t } = useTranslation()
@@ -26,26 +34,56 @@ export function RecipesNotFound() {
   )
 }
 
-export function AnimateInView({ children, index }: { children: React.ReactNode; index: number }) {
+const VISIBLE_THRESHOLD = 0.1
+let observer: IntersectionObserver | null = null
+const onVisible = new Map<Element, () => void>()
+
+function unwatch(el: Element) {
+  observer?.unobserve(el)
+  onVisible.delete(el)
+  if (onVisible.size > 0) return
+  observer?.disconnect()
+  observer = null
+}
+
+/** Calls `callback` once, when the element comes into view. One observer serves all the cards. */
+function watchVisible(el: Element, callback: () => void) {
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        onVisible.get(target)?.()
+        unwatch(target)
+      }
+    },
+    { threshold: VISIBLE_THRESHOLD }
+  )
+  onVisible.set(el, callback)
+  observer.observe(el)
+  return () => unwatch(el)
+}
+
+interface AnimateInViewProps {
+  children: React.ReactNode
+  index: number
+  /** Already seen before it was mounted again: do not wait for it to come into view. */
+  seen?: boolean
+  onSeen?: () => void
+}
+
+export function AnimateInView({ children, index, seen = false, onSeen }: AnimateInViewProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(seen)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.1 }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    if (!el || visible) return
+    return watchVisible(el, () => {
+      setVisible(true)
+      onSeen?.()
+    })
+  }, [visible, onSeen])
 
   if (reduceMotion) {
     return <div>{children}</div>
@@ -62,12 +100,79 @@ export function AnimateInView({ children, index }: { children: React.ReactNode; 
   )
 }
 
+const sameCards = (a: RecipeSummary[], b: RecipeSummary[]) =>
+  a === b || (a.length === b.length && a.every((recipe, i) => recipe === b[i]))
+
+/**
+ * Number of cards to render: the first screen at once, then the others in the background.
+ * All the cards end up in the page, so find in page, the scrollbar and the keyboard work as usual.
+ */
+function useProgressiveCount(recipes: RecipeSummary[]) {
+  const { key } = useLocation()
+  const [shown, setShown] = useState(() => ({ recipes, count: firstCards() }))
+  let count = shown.count
+  if (!sameCards(shown.recipes, recipes)) {
+    // A new list starts again from the first screen.
+    // Further down the page, fewer cards would move the scroll position.
+    if (savedScrollTop(key) <= NEAR_TOP_PX) count = firstCards()
+    setShown({ recipes, count })
+  }
+
+  // Back to a list that was left further down: the page must be tall enough before the first paint
+  useLayoutEffect(() => {
+    const main = scroller()
+    const target = savedScrollTop(key)
+    if (!main || target === 0 || count >= recipes.length) return
+    const missing = target + main.clientHeight - main.scrollHeight
+    if (missing <= 0) return
+    const cardHeight = main.scrollHeight / count
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the number of cards depends on the measured layout
+    setShown({ recipes, count: count + Math.ceil(missing / cardHeight) })
+  }, [key, recipes, count])
+
+  useEffect(() => {
+    if (count >= recipes.length) return
+    // After a frame, so that the browser paints what is ready first. The separate task also matters:
+    // React renders transitions synchronously during a popstate event (back button).
+    let timer: ReturnType<typeof setTimeout>
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => startTransition(() => setShown({ recipes, count: count + BATCH_CARDS })))
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [recipes, count])
+
+  return count
+}
+
+function Cards({ recipes }: { recipes: RecipeSummary[] }) {
+  const { t, i18n } = useTranslation()
+  const { language } = i18n
+  const count = useProgressiveCount(recipes)
+  // A new order mounts most cards again: those already seen must not wait for the scroll once more
+  const [seen] = useState(() => new Set<string>())
+  return useMemo(
+    () => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {recipes.slice(0, count).map((recipe, index) => (
+          <AnimateInView key={recipe.slug} index={index} seen={seen.has(recipe.slug)} onSeen={() => seen.add(recipe.slug)}>
+            <RecipeCard recipe={recipe} t={t} language={language} />
+          </AnimateInView>
+        ))}
+      </div>
+    ),
+    [recipes, count, seen, t, language]
+  )
+}
+
 interface RecipeGridProps {
   recipes: RecipeSummary[]
   loading?: boolean
 }
 
-export function RecipeGrid({ recipes, loading = false }: RecipeGridProps) {
+export const RecipeGrid = memo(function RecipeGrid({ recipes, loading = false }: RecipeGridProps) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -86,13 +191,5 @@ export function RecipeGrid({ recipes, loading = false }: RecipeGridProps) {
     return <RecipesNotFound />
   }
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {recipes.map((recipe, index) => (
-        <AnimateInView key={recipe.slug} index={index}>
-          <RecipeCard recipe={recipe} />
-        </AnimateInView>
-      ))}
-    </div>
-  )
-}
+  return <Cards recipes={recipes} />
+})

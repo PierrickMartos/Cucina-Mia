@@ -10,6 +10,7 @@ import { sortCategories, sortDifficulties } from "@/lib/categories"
 import { localizeRecipeSummary } from "@/lib/localize"
 import { useRecipeIndex } from "@/lib/recipeData"
 import { useRecipeSearch } from "@/hooks/useRecipeSearch"
+import { runWhenIdle } from "@/lib/utils"
 import type { RecipeSummary } from "@/types/recipe"
 
 const FILTERS_KEY = "cucina-mia-filters"
@@ -124,6 +125,8 @@ export function RecipesPage() {
     () => recipes.map((r) => localizeRecipeSummary(r, i18n.language)),
     [recipes, i18n.language]
   )
+  // The first collator of a language loads its data, which is slow: do it before the first alphabetical sort
+  useEffect(() => runWhenIdle(() => { new Intl.Collator(i18n.language) }), [i18n.language])
   // Diet/season filters use the base (French) tag keys, whatever the UI language
   const indexOrder = useMemo(
     () => new Map(recipes.map((r, i) => [r.slug, i])),
@@ -180,8 +183,8 @@ export function RecipesPage() {
     setMultiParam(next, "origin", selectedOrigins)
     if (selectedEssentials) next.set("incontournables", "1")
     if (sort !== "default") next.set("sort", sort)
-    setSearchParams(next, { replace: true })
-  }, [sort, search, selectedTag, selectedCategories, selectedDifficulties, selectedTimes, selectedPrepTimes, selectedSteps, selectedIngredients, selectedDietTags, selectedSeasonTags, selectedOrigins, selectedEssentials, setSearchParams])
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true })
+  }, [searchParams, sort, search, selectedTag, selectedCategories, selectedDifficulties, selectedTimes, selectedPrepTimes, selectedSteps, selectedIngredients, selectedDietTags, selectedSeasonTags, selectedOrigins, selectedEssentials, setSearchParams])
 
   const categories = useMemo(
     () => sortCategories([...new Set(recipes.map((r) => r.category))]),

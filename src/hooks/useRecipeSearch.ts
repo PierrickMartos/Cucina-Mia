@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import type { RecipeSummary } from "@/types/recipe"
-import { runWhenIdle } from "@/lib/utils"
-import { loadSearchDocuments } from "@/lib/recipeData"
+import { runInBackground } from "@/lib/background"
+import { loadSearchDocuments, useFullRecipeIndex } from "@/lib/recipeData"
 import {
-  LexicalIndex,
   applyConstraints,
-  buildSearchDocuments,
-  buildTagAliases,
   mergeResults,
   parseQuery,
   parseSearchExtras,
@@ -15,15 +12,19 @@ import {
   semanticEngine,
   type SearchExtras,
 } from "@/lib/search"
+import { finishSearchIndex, warmSearchIndex } from "@/lib/search/sharedIndex"
 
 const SEMANTIC_DEBOUNCE_MS = 200
 
+const NO_EXTRAS: SearchExtras = new Map()
 let extrasPromise: Promise<SearchExtras> | null = null
+let loadedExtras = NO_EXTRAS
 
 function loadExtras() {
   extrasPromise ??= loadSearchDocuments()
     .then(parseSearchExtras)
-    .catch(() => new Map())
+    .catch(() => NO_EXTRAS)
+    .then((extras) => (loadedExtras = extras))
   return extrasPromise
 }
 
@@ -34,7 +35,7 @@ function loadExtras() {
  * Returns the matching slugs in relevance order, or null when there is nothing to filter on.
  */
 export function useRecipeSearch(recipes: RecipeSummary[], query: string) {
-  const [extras, setExtras] = useState<SearchExtras>(() => new Map())
+  const [extras, setExtras] = useState(() => loadedExtras)
   const [embedded, setEmbedded] = useState<{ query: string; vector: Float32Array } | null>(null)
   const semanticStatus = useSyncExternalStore(semanticEngine.subscribe, semanticEngine.getStatus)
   const trimmed = query.trim()
@@ -42,9 +43,11 @@ export function useRecipeSearch(recipes: RecipeSummary[], query: string) {
   // Ingredient documents only refine search: load them once the page has settled, or right away
   // when the user starts typing, so they don't compete with the first render.
   const [wantExtras, setWantExtras] = useState(() => extrasPromise !== null)
-  useEffect(() => (wantExtras ? undefined : runWhenIdle(() => setWantExtras(true), 3000)), [wantExtras])
+  useEffect(() => (wantExtras ? undefined : runInBackground(() => setWantExtras(true), 3000)), [wantExtras])
   const searching = trimmed !== ""
   const needExtras = wantExtras || searching
+  // The listed recipes only carry the texts of the current language
+  const allLanguages = useFullRecipeIndex(needExtras) ?? recipes
 
   useEffect(() => {
     if (!needExtras) return
@@ -55,10 +58,10 @@ export function useRecipeSearch(recipes: RecipeSummary[], query: string) {
     return () => { cancelled = true }
   }, [needExtras])
 
-  // Built on the first search rather than on every page load
+  useEffect(() => warmSearchIndex(allLanguages, extras), [allLanguages, extras])
   const index = useMemo(
-    () => (searching ? new LexicalIndex(buildSearchDocuments(recipes, extras), buildTagAliases(recipes)) : null),
-    [recipes, extras, searching]
+    () => (searching ? finishSearchIndex(allLanguages, extras) : null),
+    [allLanguages, extras, searching]
   )
 
   useEffect(() => {
@@ -92,8 +95,8 @@ export function useRecipeSearch(recipes: RecipeSummary[], query: string) {
       const strict = lexical.hits.some((hit) => hit.exact)
       semantic = selectSemanticHits(rankBySimilarity(embeddings, embedded.vector), strict)
     }
-    return applyConstraints(mergeResults(lexical, semantic), recipes, parsed, lexical.excluded)
-  }, [index, recipes, query, trimmed, embedded])
+    return applyConstraints(mergeResults(lexical, semantic), allLanguages, parsed, lexical.excluded)
+  }, [index, allLanguages, query, trimmed, embedded])
 
   return { slugs, semanticStatus }
 }

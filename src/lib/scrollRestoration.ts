@@ -45,7 +45,10 @@ export function resetScrollPositions() {
   try { sessionStorage.removeItem(STORAGE_KEY) } catch { /* Storage unavailable */ }
 }
 
-const scroller = () => document.querySelector("main")
+export const scroller = () => document.querySelector("main")
+
+/** Last known position of a history entry (location.key), 0 for a new one. */
+export const savedScrollTop = (key: string) => getPositions().get(key) ?? 0
 
 /**
  * New pages open at the top; back/forward (and a reload) return to where the page was left.

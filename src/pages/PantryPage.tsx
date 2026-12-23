@@ -328,7 +328,7 @@ export function PantryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {matches.map((match, index) => (
                   <AnimateInView key={match.slug} index={index}>
-                    <RecipeCard recipe={bySlug.get(match.slug)!}>
+                    <RecipeCard recipe={bySlug.get(match.slug)!} t={t} language={i18n.language}>
                       <MatchSummary match={match} />
                     </RecipeCard>
                   </AnimateInView>

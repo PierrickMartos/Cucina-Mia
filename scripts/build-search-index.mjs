@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Builds the static search assets served from public/data/search/.
+// Builds the static search assets served from public/data/search/, and one light recipe index per
+// language in public/data/recipes-index/ (index.json without the other languages' texts).
 //
-//   node scripts/build-search-index.mjs               -> documents.json (lexical extras: ingredients)
+//   node scripts/build-search-index.mjs               -> documents.json (lexical extras: ingredients) + light indexes
 //   node scripts/build-search-index.mjs --embeddings  -> documents.json + embeddings.json (semantic vectors)
 //
-// Both files are generated (git-ignored). documents.json is rebuilt before every dev/build.
+// All files are generated (git-ignored). All but embeddings.json are rebuilt before every dev/build.
 // embeddings.json needs to download the embedding model from Hugging Face, so it is built in CI
 // before deploying. The app degrades gracefully to lexical-only search when it is missing.
 
@@ -21,6 +22,7 @@ const LANGS = ["fr", "en", "it"]
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const recipesDir = path.join(root, "public/data/recipes")
 const outDir = path.join(root, "public/data/search")
+const lightIndexDir = path.join(root, "public/data/recipes-index")
 const localesDir = path.join(root, "src/i18n/locales")
 
 function cleanIngredient(item) {
@@ -59,6 +61,23 @@ function buildDocuments(recipes) {
     slug: recipe.slug,
     ingredients: Object.fromEntries(LANGS.map((lang) => [lang, localized(recipe, lang).ingredients.join(" · ")])),
   }))
+}
+
+// Keeps the order of index.json: the recipe of the day depends on it
+function lightIndex(index, lang) {
+  return index.map(({ translations, ...recipe }) => {
+    const own = lang === BASE_LANG ? undefined : translations?.[lang]
+    return own ? { ...recipe, translations: { [lang]: own } } : recipe
+  })
+}
+
+async function writeLightIndexes() {
+  const index = JSON.parse(await readFile(path.join(recipesDir, "index.json"), "utf8"))
+  await mkdir(lightIndexDir, { recursive: true })
+  for (const lang of LANGS) {
+    await writeFile(path.join(lightIndexDir, `${lang}.json`), JSON.stringify(lightIndex(index, lang)))
+  }
+  console.log(`recipes-index: ${LANGS.join(", ")} (${index.length} recipes)`)
 }
 
 function passageText(recipe, lang, categoryLabels) {
@@ -107,6 +126,7 @@ async function main() {
 
   await writeFile(path.join(outDir, "documents.json"), JSON.stringify(buildDocuments(recipes)))
   console.log(`search: documents.json (${recipes.length} recipes)`)
+  await writeLightIndexes()
 
   if (process.argv.includes("--embeddings")) {
     const embeddings = await buildEmbeddings(recipes)

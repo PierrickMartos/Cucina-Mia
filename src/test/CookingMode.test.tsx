@@ -40,7 +40,8 @@ async function openCookingMode() {
   const user = userEvent.setup()
   renderPage()
   await user.click(await screen.findByRole("button", { name: "Cooking mode" }))
-  const dialog = screen.getByRole("dialog", { name: "Pasta alla Carbonara" })
+  // The first tap comes before the chunk is loaded
+  const dialog = await screen.findByRole("dialog", { name: "Pasta alla Carbonara" })
   return { user, dialog }
 }
 
