@@ -66,6 +66,7 @@ export const CONCEPTS: Record<string, string[]> = {
   naples: ["napolitain", "sorrentina"], napoli: ["napolitain", "sorrentina"], napolitain: ["napolitain", "sorrentina"],
   neapolitan: ["napolitain", "sorrentina"], napoletano: ["napolitain", "sorrentina"], sorrento: ["sorrentina"],
   france: ["francais"], french: ["francais"], francia: ["francais"], francaise: ["francais"],
+  bretagne: ["breton"], brittany: ["breton"], bretagna: ["breton"],
   provence: ["provencal"], bordeaux: ["cannele"], bordelais: ["cannele"], savoie: ["savoie"], dauphine: ["dauphine"],
   belgique: ["belge", "liegeois"], belgium: ["belge", "liegeois"], belgian: ["belge", "liegeois"],
   belgio: ["belge", "liegeois"], belga: ["belge", "liegeois"], liege: ["liegeois"],

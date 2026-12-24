@@ -21430,5 +21430,84 @@
     },
     "stepCount": 13,
     "ingredientCount": 14
+  },
+  {
+    "slug": "far-breton-de-mamie-yvette",
+    "title": "Far breton de Mamie Yvette",
+    "description": "Le far breton nature de Mamie Yvette, sans pruneaux : une pâte toute simple, généreusement parfumée au sucre vanillé et cuite dans un plat bien beurré.",
+    "images": {
+      "cover": "images/recipes/far-breton-de-mamie-yvette/cover.webp",
+      "web": "images/recipes/far-breton-de-mamie-yvette/web.webp"
+    },
+    "imageCredit": {
+      "author": "Lionel Allorge (CC BY-SA 3.0)",
+      "url": "https://commons.wikimedia.org/wiki/File:Far_breton_2.jpg"
+    },
+    "prepTime": 15,
+    "cookTime": 60,
+    "servings": 8,
+    "difficulty": "Facile",
+    "category": "Dolci",
+    "tags": [
+      "dessert",
+      "goûter",
+      "français",
+      "breton",
+      "four",
+      "végétarien",
+      "fondant",
+      "facile",
+      "économique",
+      "enfants",
+      "toute-la-famille",
+      "réconfortant",
+      "nostalgique",
+      "recette-de-famille"
+    ],
+    "origin": "pierrick-grandma",
+    "ingredientCount": 6,
+    "stepCount": 3,
+    "translations": {
+      "en": {
+        "title": "Grandma Yvette's Far Breton",
+        "description": "Grandma Yvette's plain far breton, a baked custard cake from Brittany made without prunes: a very simple batter, rich in vanilla sugar, baked in a well-buttered dish.",
+        "tags": [
+          "dessert",
+          "afternoon-snack",
+          "french",
+          "breton",
+          "oven",
+          "vegetarian",
+          "melting",
+          "easy",
+          "budget-friendly",
+          "kids",
+          "whole-family",
+          "comforting",
+          "nostalgic",
+          "family-recipe"
+        ]
+      },
+      "it": {
+        "title": "Far breton della nonna Yvette",
+        "description": "Il far breton semplice della nonna Yvette, senza prugne: una pastella facilissima, ricca di zucchero vanigliato e cotta in una pirofila ben imburrata.",
+        "tags": [
+          "dessert",
+          "merenda",
+          "francese",
+          "bretone",
+          "forno",
+          "vegetariano",
+          "fondente",
+          "facile",
+          "economico",
+          "bambini",
+          "tutta-la-famiglia",
+          "confortante",
+          "nostalgico",
+          "ricetta-di-famiglia"
+        ]
+      }
+    }
   }
 ]

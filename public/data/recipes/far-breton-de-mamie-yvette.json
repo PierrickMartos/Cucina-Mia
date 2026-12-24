@@ -1,0 +1,167 @@
+{
+  "slug": "far-breton-de-mamie-yvette",
+  "title": "Far breton de Mamie Yvette",
+  "description": "Le far breton nature de Mamie Yvette, sans pruneaux : une pâte toute simple, généreusement parfumée au sucre vanillé et cuite dans un plat bien beurré.",
+  "images": {
+    "cover": "images/recipes/far-breton-de-mamie-yvette/cover.webp",
+    "web": "images/recipes/far-breton-de-mamie-yvette/web.webp"
+  },
+  "imageCredit": {
+    "author": "Lionel Allorge (CC BY-SA 3.0)",
+    "url": "https://commons.wikimedia.org/wiki/File:Far_breton_2.jpg"
+  },
+  "origin": "pierrick-grandma",
+  "prepTime": 15,
+  "cookTime": 60,
+  "servings": 8,
+  "difficulty": "Facile",
+  "category": "Dolci",
+  "tags": [
+    "dessert",
+    "goûter",
+    "français",
+    "breton",
+    "four",
+    "végétarien",
+    "fondant",
+    "facile",
+    "économique",
+    "enfants",
+    "toute-la-famille",
+    "réconfortant",
+    "nostalgique",
+    "recette-de-famille"
+  ],
+  "ingredients": [
+    {
+      "items": [
+        "250 g de farine fine",
+        "150 g de sucre",
+        "5 sachets de sucre vanillé",
+        "4 gros œufs",
+        "1 l de lait",
+        "Beurre pour le plat"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "text": "Mélanger la farine et le sucre, puis incorporer les œufs un par un."
+    },
+    {
+      "text": "Ajouter le sucre vanillé, puis le lait peu à peu."
+    },
+    {
+      "text": "Verser cette pâte dans un plat bien beurré et cuire à four chaud trois quarts d'heure à une heure.",
+      "timers": [45]
+    }
+  ],
+  "tips": [
+    "Mamie Yvette note seulement « four chaud » : compter environ 180 °C."
+  ],
+  "source": "Mamie Yvette",
+  "originalSource": {
+    "type": "image",
+    "data": "images/recipes/far-breton-de-mamie-yvette/source.jpg"
+  },
+  "related": [
+    "gateau-de-semoule",
+    "clafoutis-aux-fruits",
+    "crepes-chandeleur",
+    "canneles"
+  ],
+  "translations": {
+    "en": {
+      "title": "Grandma Yvette's Far Breton",
+      "description": "Grandma Yvette's plain far breton, a baked custard cake from Brittany made without prunes: a very simple batter, rich in vanilla sugar, baked in a well-buttered dish.",
+      "tags": [
+        "dessert",
+        "afternoon-snack",
+        "french",
+        "breton",
+        "oven",
+        "vegetarian",
+        "melting",
+        "easy",
+        "budget-friendly",
+        "kids",
+        "whole-family",
+        "comforting",
+        "nostalgic",
+        "family-recipe"
+      ],
+      "ingredients": [
+        {
+          "items": [
+            "250 g fine flour",
+            "150 g sugar",
+            "5 packets vanilla sugar",
+            "4 large eggs",
+            "1 l milk",
+            "Butter for the dish"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Mix the flour and sugar, then work in the eggs one at a time."
+        },
+        {
+          "text": "Add the vanilla sugar, then the milk little by little."
+        },
+        {
+          "text": "Pour the batter into a well-buttered dish and bake in a hot oven for 45 minutes to 1 hour."
+        }
+      ],
+      "tips": [
+        "Grandma Yvette only wrote \"hot oven\": use about 180 °C."
+      ]
+    },
+    "it": {
+      "title": "Far breton della nonna Yvette",
+      "description": "Il far breton semplice della nonna Yvette, senza prugne: una pastella facilissima, ricca di zucchero vanigliato e cotta in una pirofila ben imburrata.",
+      "tags": [
+        "dessert",
+        "merenda",
+        "francese",
+        "bretone",
+        "forno",
+        "vegetariano",
+        "fondente",
+        "facile",
+        "economico",
+        "bambini",
+        "tutta-la-famiglia",
+        "confortante",
+        "nostalgico",
+        "ricetta-di-famiglia"
+      ],
+      "ingredients": [
+        {
+          "items": [
+            "250 g di farina fine",
+            "150 g di zucchero",
+            "5 bustine di zucchero vanigliato",
+            "4 uova grandi",
+            "1 l di latte",
+            "Burro per la pirofila"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Mescolare la farina e lo zucchero, poi incorporare le uova una alla volta."
+        },
+        {
+          "text": "Aggiungere lo zucchero vanigliato, poi il latte poco a poco."
+        },
+        {
+          "text": "Versare la pastella in una pirofila ben imburrata e cuocere in forno caldo da 45 minuti a 1 ora."
+        }
+      ],
+      "tips": [
+        "La nonna Yvette scrive solo «forno caldo»: calcolare circa 180 °C."
+      ]
+    }
+  }
+}

@@ -15,6 +15,14 @@ describe("search on the real recipes", () => {
     expect(search("sformato formaggio pomodoro")).toContain("flan-au-fromage-sauce-tomate")
   })
 
+  it("finds Breton recipes from the name of the region", () => {
+    for (const query of ["dessert de Bretagne", "Brittany dessert", "dolce della Bretagna"]) {
+      const results = search(query)
+      expect(results, query).toContain("far-breton-de-mamie-yvette")
+      for (const slug of results) expect(byslug.get(slug)!.tags, `${query}: ${slug}`).toContain("breton")
+    }
+  })
+
   it("finds every curry, including those without 'curry' in the title", () => {
     const results = search("curry")
     expect(results).toEqual(expect.arrayContaining(["poulet-au-curry", "curry-vert-de-pierrick", "poulet-korma-riz-basmati", "poulet-tikka-massala", "butter-chicken"]))
