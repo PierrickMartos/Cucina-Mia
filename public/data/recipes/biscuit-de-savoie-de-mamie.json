@@ -1,0 +1,183 @@
+{
+  "slug": "biscuit-de-savoie-de-mamie",
+  "title": "Biscuit de Savoie de mamie",
+  "description": "Le biscuit de Savoie du carnet de mamie : une pâte légère parfumée à la vanille, montée aux blancs en neige et enrichie d'un peu de beurre fondu.",
+  "images": {
+    "cover": "images/recipes/biscuit-de-savoie-de-mamie/cover.webp",
+    "web": "images/recipes/biscuit-de-savoie-de-mamie/web.webp"
+  },
+  "imageCredit": {
+    "author": "dorce",
+    "url": "https://unsplash.com/@dorce_"
+  },
+  "prepTime": 20,
+  "cookTime": 30,
+  "servings": 6,
+  "difficulty": "Medio",
+  "category": "Dolci",
+  "tags": [
+    "four",
+    "dessert",
+    "goûter",
+    "français",
+    "traditionnel",
+    "végétarien",
+    "moelleux",
+    "léger",
+    "économique",
+    "enfants",
+    "toute-la-famille",
+    "nostalgique",
+    "recette-de-famille"
+  ],
+  "ingredients": [
+    {
+      "items": [
+        "100 g de sucre",
+        "100 g de farine",
+        "50 g de beurre",
+        "4 jaunes d'œufs",
+        "4 blancs d'œufs",
+        "Parfum vanille"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "text": "Mettre dans une terrine le sucre, le parfum vanille et les 4 jaunes d'œufs."
+    },
+    {
+      "text": "Battre vigoureusement ce mélange à la spatule jusqu'à ce qu'il devienne blanchâtre et crémeux."
+    },
+    {
+      "text": "Battre alors les blancs en neige très ferme."
+    },
+    {
+      "text": "Les incorporer délicatement, en alternance avec la farine, puis terminer avec le beurre fondu."
+    },
+    {
+      "text": "Verser la pâte dans un moule et cuire au four pendant 30 minutes.",
+      "timers": [
+        30
+      ]
+    }
+  ],
+  "tips": [
+    "Le carnet de mamie ne précise ni le moule ni la température du four. Partir sur un moule beurré et un four préchauffé à 180 °C, puis vérifier la cuisson avec la lame d'un couteau : elle doit ressortir sèche."
+  ],
+  "origin": "pierrick-grandma",
+  "originalSource": {
+    "type": "image",
+    "data": "images/recipes/biscuit-de-savoie-de-mamie/source.jpg"
+  },
+  "related": [
+    "gateau-de-savoie",
+    "gateau-de-semoule",
+    "biscuit-aux-amandes",
+    "canneles"
+  ],
+  "translations": {
+    "en": {
+      "title": "Grandma's Savoy Sponge Cake",
+      "description": "The Savoy sponge cake from Grandma's notebook: a light vanilla batter, raised with whisked egg whites and enriched with a little melted butter.",
+      "tags": [
+        "oven",
+        "dessert",
+        "snack",
+        "french",
+        "traditional",
+        "vegetarian",
+        "soft",
+        "light",
+        "budget-friendly",
+        "kids",
+        "family",
+        "nostalgic",
+        "family-recipe"
+      ],
+      "ingredients": [
+        {
+          "items": [
+            "100 g sugar",
+            "100 g flour",
+            "50 g butter",
+            "4 egg yolks",
+            "4 egg whites",
+            "Vanilla flavouring"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Put the sugar, the vanilla flavouring and the 4 egg yolks in a mixing bowl."
+        },
+        {
+          "text": "Beat this mixture vigorously with a spatula until it turns pale and creamy."
+        },
+        {
+          "text": "Then whisk the egg whites to very stiff peaks."
+        },
+        {
+          "text": "Fold them in gently, alternating with the flour, then finish with the melted butter."
+        },
+        {
+          "text": "Pour the batter into a cake tin and bake for 30 minutes."
+        }
+      ],
+      "tips": [
+        "Grandma's notebook gives neither the tin nor the oven temperature. Start with a buttered tin and an oven preheated to 180°C, then check with the blade of a knife: it should come out dry."
+      ]
+    },
+    "it": {
+      "title": "Torta di Savoia della nonna",
+      "description": "La torta di Savoia del quaderno della nonna: un impasto leggero alla vaniglia, montato con gli albumi a neve e arricchito con un po' di burro fuso.",
+      "tags": [
+        "forno",
+        "dessert",
+        "merenda",
+        "francese",
+        "tradizionale",
+        "vegetariano",
+        "morbido",
+        "leggero",
+        "economico",
+        "bambini",
+        "famiglia",
+        "nostalgico",
+        "ricetta-di-famiglia"
+      ],
+      "ingredients": [
+        {
+          "items": [
+            "100 g di zucchero",
+            "100 g di farina",
+            "50 g di burro",
+            "4 tuorli",
+            "4 albumi",
+            "Aroma di vaniglia"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "text": "Mettere in una terrina lo zucchero, l'aroma di vaniglia e i 4 tuorli."
+        },
+        {
+          "text": "Sbattere energicamente il composto con la spatola finché diventa chiaro e cremoso."
+        },
+        {
+          "text": "Montare poi gli albumi a neve molto ferma."
+        },
+        {
+          "text": "Incorporarli delicatamente, alternandoli con la farina, poi terminare con il burro fuso."
+        },
+        {
+          "text": "Versare l'impasto in uno stampo e cuocere in forno per 30 minuti."
+        }
+      ],
+      "tips": [
+        "Il quaderno della nonna non indica né lo stampo né la temperatura del forno. Iniziare con uno stampo imburrato e il forno preriscaldato a 180 °C, poi controllare la cottura con la lama di un coltello: deve uscire asciutta."
+      ]
+    }
+  }
+}
