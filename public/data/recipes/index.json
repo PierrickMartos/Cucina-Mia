@@ -21509,5 +21509,77 @@
         ]
       }
     }
+  },
+  {
+    "slug": "biscuit-de-savoie-de-mamie",
+    "title": "Biscuit de Savoie de mamie",
+    "description": "Le biscuit de Savoie du carnet de mamie : une pâte légère parfumée à la vanille, montée aux blancs en neige et enrichie d'un peu de beurre fondu.",
+    "images": {
+      "cover": "images/recipes/biscuit-de-savoie-de-mamie/cover.webp",
+      "web": "images/recipes/biscuit-de-savoie-de-mamie/web.webp"
+    },
+    "prepTime": 20,
+    "cookTime": 30,
+    "servings": 6,
+    "difficulty": "Medio",
+    "category": "Dolci",
+    "tags": [
+      "four",
+      "dessert",
+      "goûter",
+      "français",
+      "traditionnel",
+      "végétarien",
+      "moelleux",
+      "léger",
+      "économique",
+      "enfants",
+      "toute-la-famille",
+      "nostalgique",
+      "recette-de-famille"
+    ],
+    "origin": "pierrick-grandma",
+    "ingredientCount": 6,
+    "stepCount": 5,
+    "translations": {
+      "en": {
+        "title": "Grandma's Savoy Sponge Cake",
+        "description": "The Savoy sponge cake from Grandma's notebook: a light vanilla batter, raised with whisked egg whites and enriched with a little melted butter.",
+        "tags": [
+          "oven",
+          "dessert",
+          "snack",
+          "french",
+          "traditional",
+          "vegetarian",
+          "soft",
+          "light",
+          "budget-friendly",
+          "kids",
+          "family",
+          "nostalgic",
+          "family-recipe"
+        ]
+      },
+      "it": {
+        "title": "Torta di Savoia della nonna",
+        "description": "La torta di Savoia del quaderno della nonna: un impasto leggero alla vaniglia, montato con gli albumi a neve e arricchito con un po' di burro fuso.",
+        "tags": [
+          "forno",
+          "dessert",
+          "merenda",
+          "francese",
+          "tradizionale",
+          "vegetariano",
+          "morbido",
+          "leggero",
+          "economico",
+          "bambini",
+          "famiglia",
+          "nostalgico",
+          "ricetta-di-famiglia"
+        ]
+      }
+    }
   }
 ]

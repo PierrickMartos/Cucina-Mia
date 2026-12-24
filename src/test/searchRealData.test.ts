@@ -23,6 +23,12 @@ describe("search on the real recipes", () => {
     }
   })
 
+  it("finds both Savoy cakes in every language", () => {
+    for (const query of ["gâteau de savoie", "savoy cake", "torta di savoia"]) {
+      expect(search(query), query).toEqual(expect.arrayContaining(["gateau-de-savoie", "biscuit-de-savoie-de-mamie"]))
+    }
+  })
+
   it("finds every curry, including those without 'curry' in the title", () => {
     const results = search("curry")
     expect(results).toEqual(expect.arrayContaining(["poulet-au-curry", "curry-vert-de-pierrick", "poulet-korma-riz-basmati", "poulet-tikka-massala", "butter-chicken"]))
