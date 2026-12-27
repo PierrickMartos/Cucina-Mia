@@ -6,6 +6,9 @@
     "cover": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/cover.webp",
     "web": "images/recipes/foie-gras-de-canard-cuit-a-la-mode-vigneronne/web.webp"
   },
+  "imageCredit": {
+    "author": "Sylvie"
+  },
   "prepTime": 30,
   "cookTime": 30,
   "restTime": 2160,
